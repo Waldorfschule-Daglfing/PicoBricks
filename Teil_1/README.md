@@ -196,3 +196,60 @@ Der Lehrer beginnt diese Aktivität, indem er für jedes Modul eine Sprechblase 
 ![Motortreiber](../Bilder/MotorDriver.png)
 
 ![Wireless Modul](../Bilder/WirelessModul.png)
+
+Die Aktivität kann vom Lehrer auf unterschiedliche Weise im Klassenzimmer durchgeführt werden:
+
+- Die vorbereiteten Beispielsätze werden der Reihe nach vorgelesen und die Schüler werden gebeten, den Satz in die richtige Sprechblase zu schreiben.
+- Jeder Schüler zeichnet den Beispielentwurf für eine Aktivität in sein Notizbuch oder der Musterentwurf wird ausgedruckt und an jeden Schüler verteilt. Anschließend liest der Lehrer die Beispielsätze vor und wartet darauf, dass die Schüler die vorgelesenen Sätze den Modulen zuordnen.
+
+Das Hauptziel dieser Aktivität besteht darin, dass die Schüler die PicoBricks kennenlernen. Sie sollen die Module auf den PicoBricks und die Kommunikation zwischen den PicoBricks und diesen Modulen verstehen, um Ideen für Projekte zu entwickeln.
+
+Resultate:
+
+- Die Schüler erkennen PicoBricks.
+- Die Schüler verstehen die Arbeitslogik der Module auf PicoBricks.
+- Die Schüler verstehen die Sensortechnologien.
+
+*Anmerkungen für die Lehrkraft*
+
+Um die Nachhaltigkeit der erlernten Informationen am Ende der Aktivität zu erhöhen, sollte die Aktivität durch Beispielfragen unterstützt werden.
+
+- Wenn Du ein Projekt mit den Modulen von PicoBricks erstellen möchtest, welche Art von Projekt wäre das und welche Module würdest Du verwenden? Erkläre Deine Wahl.
+- Was sind die Eingabeelemente auf PicoBricks?
+- Mit welchen Modulen kann man bei PicoBricks Lichtsignale geben?
+
+## Laden wir den Testcode mit MicroBlocks
+
+Laden wir nun den mit MicroBlocks geschriebenen Testcode in PicoBricks und führen ihn aus, um zu testen, ob die PicoBricks-Module funktionieren, und um zu beobachten, wie sie funktionieren.
+
+### Warum gibt es einen Testcode?
+
+In Projekten kann es erforderlich sein, Testcode zu schreiben, um einzelne Phasen des Projektes zu testen. Wenn in einer Phase ein Problem auftritt und es nicht getestet wird, kann diese später die Fehlersuche verlängern und das Projekt unnötig verzögern.
+
+### Arbeiten mit MicroBlocks
+
+Hier nun die Anleitung, um den Testcode auf PicoBricks zu laden. Öffne einen Browser und gehe zu [MicroBlocks](https://microblocks.fun/run/microblocks.html):
+
+1. Wenn die Oberfläche geladen ist, klicke auf die Weltkugel und wähle als Sprache *Deutsch* aus:
+
+   ![Sprachauswahl](../Bilder/Weltkugel.png)
+
+1. Klicke auf das Zahnradsymbol und wähle *Firmware auf dem Board updaten* aus:
+
+   ![Firmware Updaten](../Bilder/ZahnradFWUpdate.png)
+
+   Ein neues Fenster öffnet sich. Wähle *RP2040 (Pico or Pico W)* aus:
+
+   ![Board-Typ](../Bilder/BoardTyp.png)
+
+   Ein weiteres Fenster öffnet sich:
+
+   ![Firmware Install](../Bilder/FirmwareInstall.png)
+   
+   *Achtung: Tue nichts! Befolge die nächsten Anweisungen*
+
+1. Verbinde den Raspberry Pi Pico mit Hilfe des USB-Kabels mit Deinem Rechner und der Anwendung, während Du den *BOOTSEL* Knopf auf dem Board drückst.
+
+   ![Stelle die Verbindung mit dem Computer her](../Bilder/FWUpdateBOOTSEL.png)
+1. Die Oberfläche fragt danach, die Firmware zu speichern.
+1. 

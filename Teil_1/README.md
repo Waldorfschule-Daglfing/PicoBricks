@@ -251,5 +251,77 @@ Hier nun die Anleitung, um den Testcode auf PicoBricks zu laden. Öffne einen Br
 1. Verbinde den Raspberry Pi Pico mit Hilfe des USB-Kabels mit Deinem Rechner und der Anwendung, während Du den *BOOTSEL* Knopf auf dem Board drückst.
 
    ![Stelle die Verbindung mit dem Computer her](../Bilder/FWUpdateBOOTSEL.png)
-1. Die Oberfläche fragt danach, die Firmware zu speichern.
-1. 
+
+1. Die Oberfläche fragt danach, die Firmware zu speichern. Wähle *RPI-RP2* als Ziel aus und klicke auf *Sichern*:
+
+   ![Speichere die Firmware](../Bilder/vm_pico_w.png)
+
+1. Es kommt ein Bestätigungsfenster, das anzeigt, dass die Firmware installiert ist:
+
+   ![Firmware installiert](../Bilder/FirmwareInstalled.png)
+
+1. Um das Board mit dem Browser zu verbinden, klicke auf den *Connect* Knopf:
+
+   ![Verbindung herstellen](../Bilder/ConnectKnopf.png)
+
+1. Es erfolgt eine Abfrage, ob Du die Verbindung zulassen möchtest. Klick auf *PicoArduino* und dann *Verbinden*:
+
+   ![Verbinden](../Bilder/Verbindungherstellen.png)
+
+   Wenn die Verbindung erfolgreich war, dann ist der Connect Knopf grün hinterlegt.
+
+### Laden des Testcodes
+
+Wenn die Verbindung hergestellt ist, kannst Du den Testcode auf PicoBricks laden. Dazu machst Du folgendes:
+
+1. Klicke auf das Datei-Symbol und dann auf *Öffnen*:
+
+   ![Datei öffnen](../Bilder/DateiOeffnen.png)
+
+1. In dem neuen Fenster, klicke auf *Sonstige*:
+
+   ![Sonstige](../Bilder/DateiOeffnenDialog.png)
+
+1. Im nächsten Fenster, klicke erst auf *PicoBricks Test* und dann auf *Öffnen*:
+
+   ![PicoBricks Test](../Bilder/PicoBricksTest.png)
+
+1. Das Programm wird geladen. Im Editor sieht es so aus:
+
+   ![PicoBricks Test MicroBlocks Programm](../Bilder/PicoBricksTestMicroBlocks.png)
+
+1. Um es auf PicoBricks zu übertragen und zu starten, klicke oben rechts auf den grünen *Play-Knopf*:
+
+   ![PicoBricks Test MicroBlocks Programm](../Bilder/PlayStop.png)
+
+   Es dauert eine kleine Weile, dann wird der Code auf PicoBricks ausgeführt.
+
+### Der Testcode
+
+Der Testcode macht folgendes:
+
+- Zu Beginn schaltet das Relais-Modul einmal (erkennbar an einem lauten Klacken).
+- Der Summer gibt einen Laut von sich.
+- Auf dem OLED-Display wird der Wert des Potentiometers, des Lichtsensors, die aktuelle Temperatur und die Feuchtigkeit ausgegeben. Damit kann die Funktionalität des OLED-Displays, des Lichtsensors, des DHT-Sensors und des Potentiometers überprüft werden.
+- Wenn man den Taster drückt, leuchtet die rote LED und die RGB-LED ändert ihre Farbe.
+
+Der IR-Sensor, das Wireless-Modul und der Motortreiber werden hier nicht getestet.
+
+*Anmerkungen für die Lehrkraft*
+
+1. Führen Sie die Schüler anhand der obigen Erläuterungen in die Abfolge der Funktionsweise des Testcodes ein.
+3. Erklären Sie die Module auf PicoBricks, während der Code ausgeführt wird, und wiederholen Sie die in der ersten Lektion gelernten Informationen über ihre Arbeitslogik.
+1. Erklären Sie, wie der Wert des Potentiometers sich ändert, wenn man dran dreht.
+1. Zeigen Sie, wie die rote LED aufleuchtet und die RGB-LED ihre Farbe ändert, wenn man den Taster drückt.
+
+### Ziel der Übung
+
+- Ziel ist es, dass die Schüler PicoBricks kennenlernen.
+- Ziel ist es, den Schülern Kenntnisse über die Projektentwicklung mit PicoBricks zu vermitteln.
+- Ziel ist es, dass die Schüler die Beziehung zwischen Computer und Mikroprozessor verstehen.
+- Die Schüler sollen folgende Fertigkeiten in der Arbeitsweise des Rechners erlangen:
+  - Fähigkeiten zum Mustervergleich,
+  - Algorithmisches Denkvermögen,
+  - Probleme in Einzelschritte zerlegen zu können,
+  - Die Fähigkeit zur Abstraktion soll erworben werden.
+- Mit Hilfe dieser Fertigkeiten sollen die Schüler Probleme in ihrer realen Umwelt auf Lösungen im Rechner übertragen lernen können.

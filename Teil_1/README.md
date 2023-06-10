@@ -218,87 +218,45 @@ Um die Nachhaltigkeit der erlernten Informationen am Ende der Aktivität zu erh�
 - Was sind die Eingabeelemente auf PicoBricks?
 - Mit welchen Modulen kann man bei PicoBricks Lichtsignale geben?
 
-## Laden wir den Testcode mit MicroBlocks
+## Laden wir den Python-Testcode mit Thonny
 
-Laden wir nun den mit MicroBlocks geschriebenen Testcode in PicoBricks und führen ihn aus, um zu testen, ob die PicoBricks-Module funktionieren, und um zu beobachten, wie sie funktionieren.
+Laden wir nun den in Python geschriebenen Testcode in PicoBricks und führen ihn aus, um zu testen, ob die PicoBricks-Module funktionieren, und um zu beobachten, wie sie funktionieren.
 
 ### Warum gibt es einen Testcode?
 
 In Projekten kann es erforderlich sein, Testcode zu schreiben, um einzelne Phasen des Projektes zu testen. Wenn in einer Phase ein Problem auftritt und es nicht getestet wird, kann diese später die Fehlersuche verlängern und das Projekt unnötig verzögern.
 
-### Arbeiten mit MicroBlocks
+### Arbeiten mit Thonny
 
-Hier nun die Anleitung, um den Testcode auf PicoBricks zu laden. Öffne einen Browser und gehe zu [MicroBlocks](https://microblocks.fun/run/microblocks.html):
-
-1. Wenn die Oberfläche geladen ist, klicke auf die Weltkugel und wähle als Sprache *Deutsch* aus:
-
-   ![Sprachauswahl](../Bilder/Weltkugel.png)
-
-1. Klicke auf das Zahnradsymbol und wähle *Firmware auf dem Board updaten* aus:
-
-   ![Firmware Updaten](../Bilder/ZahnradFWUpdate.png)
-
-   Ein neues Fenster öffnet sich. Wähle *RP2040 (Pico or Pico W)* aus:
-
-   ![Board-Typ](../Bilder/BoardTyp.png)
-
-   Ein weiteres Fenster öffnet sich:
-
-   ![Firmware Install](../Bilder/FirmwareInstall.png)
-   
-   *Achtung: Tue nichts! Befolge die nächsten Anweisungen*
+Hier nun die Anleitung, um den Python-Testcode auf PicoBricks zu laden.
 
 1. Verbinde den Raspberry Pi Pico mit Hilfe des USB-Kabels mit Deinem Rechner und der Anwendung, während Du den *BOOTSEL* Knopf auf dem Board drückst.
 
    ![Stelle die Verbindung mit dem Computer her](../Bilder/FWUpdateBOOTSEL.png)
 
-1. Die Oberfläche fragt danach, die Firmware zu speichern. Wähle *RPI-RP2* als Ziel aus und klicke auf *Sichern*:
+1. Öffne die **Thonny**-Entwicklungsumgebung auf Deinem Rechner:
 
-   ![Speichere die Firmware](../Bilder/vm_pico_w.png)
+   ![Thonny Logo](../Bilder/Thonny_logo.png)
 
-1. Es kommt ein Bestätigungsfenster, das anzeigt, dass die Firmware installiert ist:
+1. Wenn das Programm geöffnet ist, klicke unten rechts auf **MicroPython (Raspberry Pi Pico)** und gehe dann auf *MicroPython installieren...*:
 
-   ![Firmware installiert](../Bilder/FirmwareInstalled.png)
+   ![MicroPython installieren](../Bilder/MicroPython_installieren.png)
 
-1. Um das Board mit dem Browser zu verbinden, klicke auf den *Connect* Knopf:
+1. Im neuen Fenster, benutze den Pfeil nach unten bei **MicroPython Variant**, um *Raspberry Pi Pico W / Pico WH* auszuwählen. Die **Version** wird automatisch ausgewählt:
 
-   ![Verbindung herstellen](../Bilder/ConnectKnopf.png)
+   ![MicroPython Version auswählen](../Bilder/MiorPython_installieren_Version.png)
 
-1. Es erfolgt eine Abfrage, ob Du die Verbindung zulassen möchtest. Klick auf *PicoArduino* und dann *Verbinden*:
+   Klicke auf *OK*.
 
-   ![Verbinden](../Bilder/Verbindungherstellen.png)
+1. Der Installationsprozess beginnt und unten links in dem Fenster solltest Du den Fortschritt sehen. Wenn alles geklappt hat, siehst Du **Done!**:
 
-   Wenn die Verbindung erfolgreich war, dann ist der Connect Knopf grün hinterlegt.
-
-### Laden des Testcodes
-
-Wenn die Verbindung hergestellt ist, kannst Du den Testcode auf PicoBricks laden. Dazu machst Du folgendes:
-
-1. Klicke auf das Datei-Symbol und dann auf *Öffnen*:
-
-   ![Datei öffnen](../Bilder/DateiOeffnen.png)
-
-1. In dem neuen Fenster, klicke auf *Sonstige*:
-
-   ![Sonstige](../Bilder/DateiOeffnenDialog.png)
-
-1. Im nächsten Fenster, klicke erst auf *PicoBricks Test* und dann auf *Öffnen*:
-
-   ![PicoBricks Test](../Bilder/PicoBricksTest.png)
-
-1. Das Programm wird geladen. Im Editor sieht es so aus:
-
-   ![PicoBricks Test MicroBlocks Programm](../Bilder/PicoBricksTestMicroBlocks.png)
-
-1. Um es auf PicoBricks zu übertragen und zu starten, klicke oben rechts auf den grünen *Play-Knopf*:
-
-   ![PicoBricks Test MicroBlocks Programm](../Bilder/PlayStop.png)
-
-   Es dauert eine kleine Weile, dann wird der Code auf PicoBricks ausgeführt.
+   ![Installation Done!](../Bilder/MicroPython_installiert.png)
+   
+1. Klicke auf *Schließen*.
 
 ### Der Testcode
 
-Der Testcode macht folgendes:
+Der Testcode wird beim Firmware-Update automatisch mitgeladen. Er macht folgendes:
 
 - Zu Beginn schaltet das Relais-Modul einmal (erkennbar an einem lauten Klacken).
 - Der Summer gibt einen Laut von sich.

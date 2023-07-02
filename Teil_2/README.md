@@ -186,7 +186,7 @@ Benutzen wir jetzt zwei ganz andere PicoBricks-Module. Wir wollen die aktuelle T
 
 ```py
 from machine import Pin, I2C, ADC         # ermöglicht Zugriff auf die PicoBricks Hardware
-from picobricks import SSD1306_I2C, DHT11 # ermöglicht Zugriff auf das OLED-Display und den DHT-Sensor
+from PicoBricks import SSD1306_I2C, DHT11 # ermöglicht Zugriff auf das OLED-Display und den DHT-Sensor
 import utime                              # ermöglicht Zugriff auf die Zeitbibliothek
 
 # Wir definieren die Breite und Höhe des Displays:
@@ -239,3 +239,123 @@ while True:
 - Wenn Du mehr über die `machine.I2C`-Bibliothek erfahren möchtest, schau doch in der [MicroPython-Dokumentation](https://docs.micropython.org/en/latest/rp2/quickref.html#hardware-i2c-bus) nach!
 - Wenn Du mehr über die `machine.ADC`-Bibliothek erfahren möchtest, schau doch in der [MicroPython-Dokumentation](https://docs.micropython.org/en/latest/rp2/quickref.html#adc-analog-to-digital-conversion) nach!
 
+## Zitterdraht
+
+Bei Projekten muss es nicht immer darum gehen, Probleme zu lösen und Dinge einfacher zu machen. Es gibt auch spaßige Projekte, die einem helfen, sich weiterzuentwickeln. Aufmerksamkeit und Konzentration sind in vielen Bereichen gefragt. Es gibt ein Spiel, mit dem wir beides trainieren können. Wie wäre es daher mit einer Runde "Zitterdraht" mit PicoBricks?
+
+Du hast sicher schon einmal gehört, dass Computer mit Nullen und Einsen arbeiten. 0 steht für das Fehlen von Elektrizität und 1 für das Vorhandensein von Elektrizität. In elektronischen Systemen können Nullen und Einsen verwendet werden, um eine Situation direkt zu steuern. Ist die Tür geschlossen oder nicht? Ist das Licht an oder aus? Ist das Bewässerungssystem eingeschaltet oder nicht? Um solche Informationen zu erhalten, wird eine Statusprüfung durchgeführt. In diesem Projekt werden wir das Aufmerksamkeits- und Konzentrationsspiel "Zitterdraht" mit Hilfe eines Leiterdrahtes, des Summers und des LED-Moduls aufbauen.
+
+Zur Vorbereitung des Projekts benötigst Du zwei Stecker-Stecker-Überbrückungskabel und einen 15 cm langen biegsamen Leiter. Wenn der Spieler bereit ist, wird er aufgefordert, den Taster zu drücken, um das Spiel zu starten. Wenn das Überbrückungskabel beim Drücken der Taste den Leiterdraht in der Hand des Spielers berührt, erkennt PicoBricks dies und gibt eine akustische und schriftliche Warnung aus. Auch die Zeit vom Spielbeginn bis zum Ende wird auf dem OLED-Bildschirm angezeigt. Wir setzen den Timer zurück, nachdem der Benutzer den Taster gedrückt hat. Dann legen wir eine Spannung von 3,3 V an den Leiterdraht an, der mit dem GPIO1-Pin von PicoBricks verbunden ist. Ein Ende des vom Spieler gehaltenen Kabels wird mit einem Masse-Pin von PicoBricks verbunden. Wenn der Spieler mit dem Überbrückungskabel in seiner Hand den leitenden Draht berührt, fällt der GPIO1-Pin in die Position Passiv/Aus/0. Dann endet das Spiel und es gibt Licht-, Schrift- und Audio-Feedback und die verstrichene Zeit wird auf dem OLED-Bildschirm in Millisekunden angezeigt. Nach 5 Sekunden wird der Spieler aufgefordert, die Taste zum Neustarten zu drücken.
+
+### Die Verdrahtung
+
+![Die Verdrahtung](../Bilder/buzz_wiring_diagram.png)
+
+### Wie man die Verdrahtung aufbaut
+
+Zusammen mit dem PicoBricks-Kit, brauchst Du:
+
+1. Zwei Stück von den "20 cm M-M Jumper Wires" aus der Schachtel. Ein Ende des an die Masse (GND) anzuschließenden Kabels wird 4-5 cm abisoliert und zu einem Ring gebogen.
+
+2. Außerdem noch einen blanken Leiterdraht (Dein Lehrer gibt Dir einen). 
+
+![Die Materialien](../Bilder/buzz_construction_stages.png)
+
+3. Biege den Leiterdraht auf dem Protoboard nach Deinen Vorstellungen wie gewünscht (mit vielen Kurven wird das Spiel schwieriger) und stecke ihn in die äußersten Löcher des **Protoboards**. Bevor Du beide Enden einsteckst, musst Du die Schlinge von dem bearbeiteten Kabel durchführen (Das wird ja unser Detektor).
+
+4. Verbinde das andere von dem Schlingenkabel mit einem GND-Pin des Raspberry Pi Picos:
+
+![Zitterdraht und Schlingenkabel: Seitenansicht](../Bilder/buzz_construction_stages2.png)
+
+![Zitterdraht und Schlingenkabel: Ansicht von oben](../Bilder/buzz_construction_stages3.png)
+
+5. Stecke ein Ende des übrig gebliebenen Kabels, in das Loch direkt neben dem Ende des leitenden Drahts auf dem Protoboard.
+
+![Jumper Wire](../Bilder/buzz_construction_stages5.png)
+
+6. Verdrehe das Ende der beider Kabel unter dem Protoboard, so dass sie elektrisch verbunden sind.
+
+![Kabelverbindung](../Bilder/buzz_construction_stages6.png)
+
+7. Biege das andere Ende des auf dem Protoboard platzierten Leiterdrahts so, dass er nicht herauskommt.
+
+![Sichern des Kabels](../Bilder/buzz_construction_stages7.png)
+
+8. Verbinde das andere männliche Ende des Überbrückungskabels, das Du in Schritt 6 um das Ende des Leiterdrahts gewickelt haben, mit dem Pin **GP1** des Raspberry Pi Picos.
+
+![Verdrahtung von GP1](../Bilder/buzz_construction_stages8.png)
+
+### Der Programmcode
+
+Der folgende Programmcode sorgt für das Spiel.
+
+```py
+from machine import Pin, I2C, Timer # ermöglicht Zugriff auf die PicoBricks Hardware
+from picobricks import SSD1306_I2C  # ermöglicht Zugriff auf das OLED-Display
+from utime import sleep             # ermöglicht Zugriff auf die Zeitbibliothek
+
+# Wir definieren die Breite und Höhe des Displays:
+WIDTH  = 128                                            
+HEIGHT = 64
+
+# Wir definieren die Pins sda and scl:
+sda = machine.Pin(4)
+scl = machine.Pin(5)
+
+# Wir definieren eine Variable Namens ic2 für die I2C-Kommunikation (mit 20 MHz):
+i2c = machine.I2C(0, sda=sda, scl=scl, freq=2000000)
+
+# Wir definieren das OLED-Display (Breite, Höhe, Busanschluss):
+oled = SSD1306_I2C(WIDTH, HEIGHT, i2c)
+
+# Wir definieren GP1 als Ausgang
+wire = Pin(1,Pin.OUT)
+
+# Wir definieren GP7 für die LED als Ausgang
+led = Pin(7,Pin.OUT)
+
+# Wir definieren GP20 für den Buzzer als Ausgang
+buzzer = Pin(20, Pin.OUT)
+
+# Wir definieren GP10 als Eingang für den Taster
+button = Pin(10,Pin.IN,Pin.PULL_DOWN)
+
+# Wir definieren eine Variable für die abgelaufene Zeit
+endtime =0   
+
+
+while True:
+    led.low()                           # Zu Beginn ist die LED aus
+    oled.fill(0)                        # Wir zeigen folgenden Text an
+    oled.show()
+    oled.text("ZITTERDRAHTSPIEL", 0, 0)
+    oled.text("Tastendruck", 15, 17)
+    oled.text("zum Start", 25, 35)
+    oled.show()
+    # Wenn der Taster '0' ist, zeigt das OLED an 'SPIEL BEGONNEN'
+    while button.value() == 0:
+        print("Drücke den Taster")
+    oled.fill(0)
+    oled.show()
+    oled.text("SPIEL", 25, 35)
+    oled.text("BEGONNEN", 25, 45)
+    oled.show()
+    wire.high()
+    timer_start=utime.ticks_ms()
+    # Wenn wire '1' ist, also der Draht berührt wurde, zeigt das OLED 'GAME OVER'
+    while wire.value() == 1:
+        print("Gestartet")
+    # Berechnung der abgelaufenen Zeit
+    endtime = utime.ticks_diff(utime.ticks_ms(), timer_start)
+    print(endtime)
+    oled.fill(0)
+    oled.show()
+    oled.text("GAME OVER!", 25, 35)
+    oled.text(endtime + "ms" , 25, 45)
+    oled.show()
+    # Die LED leuchtet und der Summer summt
+    led.high()
+    buzzer.high()
+    # Warten wir für fünf Sekunden und starten dann neu
+    sleep(5)
+    ```

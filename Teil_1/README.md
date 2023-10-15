@@ -226,51 +226,61 @@ Laden wir nun den in Python geschriebenen Testcode in PicoBricks und führen ihn
 
 In Projekten kann es erforderlich sein, Testcode zu schreiben, um einzelne Phasen des Projektes zu testen. Wenn in einer Phase ein Problem auftritt und es nicht getestet wird, kann diese später die Fehlersuche verlängern und das Projekt unnötig verzögern.
 
-### Arbeiten mit Thonny
+### Arbeiten mit Microblocks
 
-Hier nun die Anleitung, um den Python-Testcode auf PicoBricks zu laden.
+Hier nun die Anleitung, um den Microblocks-Testcode auf PicoBricks zu laden.
 
-1. Verbinde den Raspberry Pi Pico mit Hilfe des USB-Kabels mit Deinem Rechner und der Anwendung, während Du den *BOOTSEL* Knopf auf dem Board drückst.
+1. Öffne den Testcode in Microblocks, indem Du auf diesen Link klickst: [Testcode](https://microblocks.fun/run/microblocks.html#scripts=GP%20Scripts%0Adepends%20%27OLED%20Graphics%27%20%27PicoBricks%27%20%27Servo%27%20%27Temperature%20Humidity%20%28DHT11%2C%20DHT22%29%27%0A%0Ascript%20531%20-15%20%7B%0AwhenCondition%20%28pb_button%29%0AOLEDInit_I2C%20%27OLED_0.96in%27%20%273C%27%200%20false%0AOLEDwrite%20%27Hello%20Picobricks%27%200%200%20false%0AOLEDwrite%20%27Temperature%3A%27%200%2010%20false%0AOLEDwrite%20%28temperature_DHT11%2011%29%2095%2010%20false%0AOLEDwrite%20%27Humudity%3A%27%200%2020%20false%0AOLEDwrite%20%28humidity_DHT11%2011%29%2070%2020%20false%0Apb_set_red_LED%20true%0Apb_set_rgb_color%20%28colorSwatch%20200%2039%2014%20255%29%0AwaitMillis%20500%0Apb_set_rgb_color%20%28colorSwatch%202%20190%207%20255%29%0AwaitMillis%20500%0Apb_set_rgb_color%20%28colorSwatch%2012%2022%20190%20255%29%0AwaitMillis%20500%0Apb_set_rgb_color%20%28colorSwatch%20190%20179%205%20255%29%0Apb_beep%20500%0Apb_turn_off_RGB%0Apb_set_relay%20true%0AwaitMillis%201000%0Apb_set_relay%20false%0AsetServoAngle%2021%2090%0AsetServoAngle%2022%2045%0Apb_set_motor_speed%201%20100%0Apb_set_motor_speed%202%20100%0Aforever%20%7B%0A%20%20OLEDwrite%20%27Pot%3A%27%200%2030%20false%0A%20%20OLEDwrite%20%28%27%5Bdata%3AcopyFromTo%5D%27%20%28%27%5Bdata%3Ajoin%5D%27%20%28pb_potentiometer%29%20%27%20%20%27%29%201%204%29%2040%2030%20false%0A%7D%0A%7D%0A%0Ascript%201061%2015%20%7B%0AwhenCondition%20%28%28pb_light_sensor%29%20%3C%2090%29%0Apb_set_rgb_color%20%28colorSwatch%20200%2039%2014%20255%29%0AwaitMillis%20500%0Apb_set_rgb_color%20%28colorSwatch%202%20190%207%20255%29%0AwaitMillis%20500%0Apb_set_rgb_color%20%28colorSwatch%2012%2022%20190%20255%29%0AwaitMillis%20500%0A%7D%0A%0A)
+
+1. Führe nun die folgenden Schritte aus, um PicoBricks mit dem Computer zu verbinden. Klicke als erstes auf **Microblocks** (Zahnradsymbol) und dann auf die Option „Firmware auf dem Bord updaten“.
+Es öffnet sich ein neues Fenster. Wähle dort „RP2042 (Pico oder Pico W)“ aus. Dann erscheint wiederum ein neues Fenster:
+
+   ![Firmware auf dem Board updated](../Bilder/FWupdate.png)
+
+   ![RP2040](../Bilder/BoardRP2040.png)
+
+   ![Firmware Install](../Bilder/FirmwareInstall.png)
+
+1. Verbinde den Raspberry Pi Pico mit Hilfe des USB-Kabels mit Deinem Rechner und der Anwendung, während Du den *BOOTSEL* Knopf auf dem Board drückst. Klicke dann **OK** in dem Fenster:
 
    ![Stelle die Verbindung mit dem Computer her](../Bilder/FWUpdateBOOTSEL.png)
 
-1. Öffne die **Thonny**-Entwicklungsumgebung auf Deinem Rechner:
+1. Es erschein ein neues Fenster, in dem Du die Frimware-Datei auf dem Pico speichern kannst ("RPI-RP2"):
 
-   ![Thonny Logo](../Bilder/Thonny_logo.png)
+   ![Firmware speichern](../Bilder/vm_pico_w.png)
 
-1. Wenn das Programm geöffnet ist, klicke unten rechts auf **MicroPython (Raspberry Pi Pico)** und gehe dann auf *MicroPython installieren...*:
+1. Der Installationsprozess beginnt. Wenn alles geklappt hat, siehst Du **Done!**:
 
-   ![MicroPython installieren](../Bilder/MicroPython_installieren.png)
+   ![Firmware Installed](../Bilder/FirmwareInstalled2.png)
 
-1. Im neuen Fenster, benutze den Pfeil nach unten bei **MicroPython Variant**, um *Raspberry Pi Pico W / Pico WH* auszuwählen. Die **Version** wird automatisch ausgewählt:
+1. Klicke auf *OK* und schließe das Board nochmal per USB an.
 
-   ![MicroPython Version auswählen](../Bilder/MiorPython_installieren_Version.png)
+1. Um das Board mit dem Browser zu verbinden, klicke auf das USB-Symbol ![Verbinden](../Bilder/Verbinden.png), dann auf *Connect* und im neuen Fenster wählst Du *PicoArduino* aus:
 
-   Klicke auf *OK*.
+   ![PicoArduino](../Bilder/Verbindungherstellen.png)
 
-1. Der Installationsprozess beginnt und unten links in dem Fenster solltest Du den Fortschritt sehen. Wenn alles geklappt hat, siehst Du **Done!**:
+   Klicke auf *Verbinden*. Wenn es geklappt hat, wird das USB-Symbol grün hinterlegt.
 
-   ![Installation Done!](../Bilder/MicroPython_installiert.png)
-   
-1. Klicke auf *Schließen*.
+1. Klicke dann auf das Play-Symbol ![Play/Run](../Bilder/PlayStop.png), um den Testcode laufen zu lassen. Drücke den *BUTTON* auf dem Board, um die Ausführung zu starten. Mit dem Stopp-Symbol hältst Du es wieder an. 
 
 ### Der Testcode
 
 Der Testcode wird beim Firmware-Update automatisch mitgeladen. Er macht folgendes:
 
-- Zu Beginn schaltet das Relais-Modul einmal (erkennbar an einem lauten Klacken).
+- Wenn man den Taster drückt, leuchtet die rote LED und die RGB-LED ändert ihre Farbe. Das Programm startet.
+- Das Relais-Modul schaltet einmal (erkennbar an einem lauten Klacken).
 - Der Summer gibt einen Laut von sich.
 - Auf dem OLED-Display wird der Wert des Potentiometers, des Lichtsensors, die aktuelle Temperatur und die Feuchtigkeit ausgegeben. Damit kann die Funktionalität des OLED-Displays, des Lichtsensors, des DHT-Sensors und des Potentiometers überprüft werden.
-- Wenn man den Taster drückt, leuchtet die rote LED und die RGB-LED ändert ihre Farbe.
+- Wenn man den Lichtsensor bedeckt, ändert die RGB-LED die Farbe.
 
 Der IR-Sensor, das Wireless-Modul und der Motortreiber werden hier nicht getestet.
 
 *Anmerkungen für die Lehrkraft*
 
-1. Führen Sie die Schüler anhand der obigen Erläuterungen in die Abfolge der Funktionsweise des Testcodes ein.
-3. Erklären Sie die Module auf PicoBricks, während der Code ausgeführt wird, und wiederholen Sie die in der ersten Lektion gelernten Informationen über ihre Arbeitslogik.
-1. Erklären Sie, wie der Wert des Potentiometers sich ändert, wenn man dran dreht.
-1. Zeigen Sie, wie die rote LED aufleuchtet und die RGB-LED ihre Farbe ändert, wenn man den Taster drückt.
+1. Erklären Sie den Schülern wie der Testcode funktioniert.
+3. Erklären Sie die Module auf PicoBricks, während der Code ausgeführt wird, und wiederholen Sie die in der ersten Lektion gelernten Informationen.
+7. Beobachten Sie die Änderung des Potentiometerwerts auf dem OLED-Bildschirm wenn man am Potentiometer dreht.
+8. Zeigen Sie, dass die RGB-LED funktioniert, indem Sie den LDR-Sensor mit Ihrem Finger abdecken und erklären Sie die Arbeitsweise des LDR-Sensors.
 
 ### Ziel der Übung
 

@@ -1,361 +1,274 @@
-# Programmieren mit Python
+# Programmieren mit MicroBlocks
 
-## Lernziele
+## Was wir in diesem Teil lernen werden
 
 Die Schüler lernen in diesem Teil:
 
-- die Programmiersprache Python kennen,
-- die Entwicklungsumgebung Thonny kennen,
-- Mithilfe der MicroPython-Bibliothek die PicoBricks-Module anzusteuern.
+- die MicroBlocks-Blockstruktur kennen,
+- die PicoBricks-Bibliothek auf der MicroBlocks-Projektseite zu laden,
+- Code auf der Projektseite hochzuladen,
+- Code von der Projektseite zu löschen,
+- Mithilfe der PicoBricks-Bibliothek die PicoBricks-Module anzusteuern.
 
-## Einführung in Python
+## Welche MicroBlocks gibt es?
 
-Laut [Wikipedia](https://de.wikipedia.org/wiki/Python_(Programmiersprache)) ist "Python eine universelle ... höhere Programmiersprache. Sie hat den Anspruch, einen gut lesbaren, knappen Programmierstil zu fördern".
+![MicroBlocks Übersicht](../Bilder/MicroBlocksUebersicht.png)
 
-## Ein einfaches Beispiel
+## Grundlegende Operationen mit MicroBlocks
 
-Um zu sehen, wie man mit wenigen Codezeilen etwas erreichen kann, kopiere folgendes Beispiel in den Code-Editor von Thonny:
+Im Online-Editor verbinden (![Verbinden](../Bilder/Verbinden.png)) wir uns zu PicoBricks (stelle sicher, dass das Icon grün hinterlegt ist). Nun laden wir die vorhandenen Module für PicoBricks.
 
-```py
-from machine import Pin
-from utime import sleep
+1. Klicke auf das *Plus-Zeichen* neben dem Wort *Module*:
 
-pin = Pin("LED", Pin.OUT)
+   ![Modul hinzufügen](../Bilder/Moduleladen.png)
 
-while True:
-    pin.toggle()
-    sleep(1)
-```
+1. Klicke im nächsten Fenster auf *Kits and Boards* (wenn Du das nicht siehst, klicke erst links auf *Module*):
 
-Thonny sollte dann ungefähr so aussehen:
+   ![Kits and Boards](../Bilder/KitsandBoards.png)
 
-![Blinky Code in Thonny](../Bilder/Blinky.png)
+1. Klicke dann im nächsten Fenster auf *PicoBricks* und dann auf *Öffnen*:
 
-Um den Code auszuprobieren, tue folgendes:
+   ![Wähle PicoBricks aus](../Bilder/ModulPicoBricks.png)
 
-1. Klickt auf den kleinen grün-weißen *Play*-Button.
+### Lassen wir die rote LED leuchten
 
-   Was passiert auf der Hardware? Siehst Du, wie die kleine grüne LED auf dem Raspberry Pi Pico blinkt?
+Ziehe den Block `PicoBricks set red LED` zweimal auf die graue Fläche rechts von den Blöcken. Im zweiten Block, klicke auf den Schalter, um die rote LED wieder auszuschalten. Schiebe dann die beiden Blöcke so nahe aneinander, dass sie zusammenkleben:
 
-2. Zum Stoppen, klicke auf das *Stop*-Icon.
+![Lasse die rote LED leuchten](../Bilder/SetRedLED.png)
 
-### Der Code erklärt
+Führe den Code aus, indem Du auf diesen kombinierten Block doppelt klickst.
 
-Was passiert hier? Lass uns den Code genauer anschauen.
+Kannst Du die rote LED leuchten sehen? Wahrscheinlich nicht. Sie leuchtet so schnell auf (und wird dann wieder ausgeschaltet), dass Du es gar nicht sehen kannst. Wir müssen also ein wenig Zeit vergehen lassen, bis sie sich wieder ausschaltet. Dazu ziehen wir den Block `Warte 500 Millisekunden` (Du findest ihn unter **Steuerung**) in das Programm und platzieren ihn zwischen den beiden anderen Blöcken:
 
-```py
-from machine import Pin
-from utime import sleep
-```
+![Warten wir ein Weilchen](../Bilder/SetRedLEDWait.png)
 
-Hier sagen wir Python, dass wir zwei sogenannte **Bibliotheken** benutze wollen. Das sind kleine vorgefertigte Programme, die wir **importieren** müssen, um darauf zuzugreifen. Diese beiden Bibliotheken beinhalten verschiedene **Funktionen**, die wir einzeln oder alle auswählen können. In diesem Fall benutzen wir von der Bibliothek `machine`die Funktion `Pin` und von `utime` die Funktion `sleep`.
+Klicke dann auf den *Play-Knopf* in der rechten oberen Ecke. Funktioniert Dein Programm?
 
-```py
-pin = Pin("LED", Pin.OUT)
-```
+Nein, es geht wieder nicht. Das liegt daran, dass wir erst noch einen `Wenn gestartet` Block einfügen müssen, damit das Programm weiß, wann es losgeht. Füge den Block über der ersten LED-Anweisung ein (Du findest ihn wieder unter **Steuerung**):
 
-Hier definieren wir eine **Variable** namens `pin`, die die Funktion `Pin` benutzt und zwar mit den **Parametern** `"LED"` und `Pin.Out`. Hinweis: die LED ist in der `machine`-Bibliothek vom Raspberry Pi Pico schon vordefiniert. Mit `Pin.Out` sagen wir nur, dass der Pin als **Ausgang** definiert ist.
+![Das Programm muss gestartet werden](../Bilder/SetRedLEDWenngestartet.png)
 
-```py
-while True:
-```
+Drücke nun den *Play-Knopf*. Siehst Du, wie die LED aufleuchtet und dann (nach einer halben Sekunde) wieder ausgeht?
 
-Hier beginnt das eigentliche Programm. Wir haben hier eine sogenannte `while`-Schleife, die ausgeführt wird, solange ihre Bedingung wahr ist. Das Keyword `True` ist immer wahr, also haben wir hier eine sogenannte **Endlosschleife**, die immer ausgeführt wird.
+### Löschen wir die Blöcke wieder
 
-```py
-    pin.toggle()
-    sleep(1)
-```
+Markiere die Blöcke, die wir eben auf die graue Fläche gezogen haben, indem Du mit der gedrückten linken Maustaste ein Rechteck um sie ziehst:
 
-Und diese beiden Befehle werden nun ausgeführt. `pin.toggle()` lässt den Zustand des Pins immer ändern (er ändert sich von 0 nach 1 und umgekehrt). Mit `sleep(1)` sagen wir dem Programm, dass es eine Sekunde warten soll.
+![Blöcke markieren](../Bilder/Bloecke_markieren.png)
 
-*Aufgabe*
+Die markierten Blöcke werden hellgrün hinterlegt:
 
-- Kannst Du die LED schneller oder langsamer blinken lassen?
+![Blöcke löschen](../Bilder/Bloecke_löschen.png)
 
-*Tipp*
+Klicke dann mit der rechten Maustaste auf den Blöcken und wähle *delete selection*:
 
-- Wenn Du mehr über die `machine.Pin`-Bibliothek erfahren möchtest, schau doch in der [MicroPython-Dokumentation](https://docs.micropython.org/en/latest/rp2/quickref.html#pins-and-gpio) nach!
+![Auswahl löschen](../Bilder/Auswahl_loeschen.png)
 
-Bislang haben wir noch kein Modul von PicoBricks benutzt. Lass uns jetzt den Code so umschreiben, dass wir die rote LED blinken lassen.
+Die graue Fläche sollte wieder leer sein.
 
-### PicoBricks Blinky
+### Benutzen wir die RGB LED
 
-Was wir wissen müssen, um die rote LED auf PicoBricks blinken zu lassen ist, dass die LED am "General Purpose I/O (GPIO)" Nummer "7" hängt. Mit dieser Angaben ist es kinderleicht, den Code oben zu ändern. Kannst Du Dir vorstellen, welche Stelle geändert werden muss?
+Ziehe den *Wenn gestartet* Block (aus *Steuerung*) und den *PicoBricks set RGB LED color* Block (aus der *PicoBricks*-Bibliothek) auf die graue Fläche. Lass das Pogramm laufen (benutze den *Play*-Knopf):
 
-```py
-from machine import Pin
-from utime import sleep
+![RGB LED ansteuern](../Bilder/Setze_RGBLED.png)
 
-pin = Pin(7, Pin.OUT)    # Wir müssen nur den GPIO ändern
+Wir haben gerade das RGB-LED-Modul grün aufleuchten lassen. Diese Farbe ist die Standardeinstellung, wenn wir den RGB-LED-Block aus der PicoBricks-Bibliothek ziehen. Um eine andere Farbe auszuwählen, klicke auf den grünen Punkt und wähle die gewünschte Farbe aus und schließe die Auswahl mit dem kleinen *X*:
 
-while True:
-    pin.toggle()
-    sleep(1)
-```
+![RGB LED blau ansteuern](../Bilder/Setze_RGBLED_blau.png)
 
-Wir müssen nur einen Wert in unserer Variable ändern! Wenn wir statt `"LED"` nun die Nummer `7` verwenden, dann wird der richtige GPIO vom Raspberry Pi Pico angesprochen.
+Führe das Programm aus.
 
-## Benutzen wir den Taster
+Wir haben die Arbeitslogik der RGB-LED schon vorher kennengelernt und wiederholen sie jetzt kurz. RGB-LEDs sorgen für unterschiedliche Farben durch das Mischen von rot, grün und blau in einem bestimmten Verhältnis. Wir können die Farbwerte auch direkt anpassen durch die Verwendung des *PicoBricks color r g b* Blocks in der PicoBricks-Bibliothek. Der Farbwert für jede Farbe kann maximal 255 betragen.
 
-Nachdem wir nun die rote LED ansteuern können, wollen wir den Taster benutzen, um die LED leuchten zu lassen. Dazu müssen wir wissen (das können wir auf PicoBricks ablesen), dass der Taster an **GP10** angeschlossen ist (also Pin Nummer 10). Wieder müssen wir unseren Code nur ein wenig modifizieren, um einen vollkommen neuen Programmablauf zu bekommen:
+![PicoBricks Color Block](../Bilder/PB_Color.png)
 
-```py
-from machine import Pin
+**Quizfrage**
 
-led = Pin(7, Pin.OUT)
-push_button = Pin(10, Pin.IN, Pin.PULL_DOWN)
+Wie viele verschiedene Farben kannst Du mit einer RGB-LED anzeigen?
 
-while True:
-   logic_state = push_button.value()
-   if logic_state == True:
-      led.value(1)
-   else:
-      led.value(0)
-```
+*Antwort*
 
-### Was haben wir geändert?
+Mit einer RGB-LED können wir 256 x 256 x 256 = 16.777.216 verschiedene Farben darstellen.
 
-1. Der Import der Bibliothek `utime` ist weggefallen. Wir wollen ja keine Zeiten mehr messen.
-2. Zur besseren Lesbarkeit des Codes haben wir die Variable `pin` in `led` umbenannt.
-1. Wir haben eine neue Variable definiert, nämlich `push_button`:
+Probieren wir das manuelle Setzen der Farbe aus! Ziehe den *PicoBricks color r g b* Block in den *PicoBricks set RGB LED color* Block anstelle der Farbe und setze Werte für rot/grün/blau:
 
-   ```py
-   push_button = Pin(10, Pin.IN, Pin.PULL_DOWN)
-   ```
+![PicoBricks Color Block](../Bilder/PB_Color_250_90_158.png)
 
-   Wir benutzen I/O Nummer "10" als Eingang (`Pin.IN`) und als sogenannter `PULL_DOWN`. das bedeutet, dass der normale Zustand des Pins "0" ist (wir "ziehen" den Wert nach 0).
+**Aufgabe**
 
-1. In der `while`-Schleife fragen wir zunächst den Wert des Tasters ab und weisen ihn einer neuen Variablen (`logic_state`) zu (das machen wir nebenher).
-1. Dann benutzen wir den Wert in einer `if`-Abfrage, um je nachdem zu entscheiden, was mit der LED passieren soll:
+Lass die RGB-LED in 500 ms Intervallen in rot, grün und blau aufleuchten!
 
-   ```py
-   if logic_state == True:
-      led.value(1)
-   else:
-      led.value(0)
-   ```
+### Töne mit dem Summer
 
-   Wenn der Wert von `logic_state` (und damit des Tasters) `True` also wahr ist (was gleichbedeutend ist mit "1"), wird die LED erleuchtet. Ansonsten (`else`) eben nicht.
+Einen einfachen Warnton kann man mit dem Summer machen. Ziehe dazu den *PicoBricks beep* Block in die graue Fläche (lösche vorher alle Blöcke, bis auf *Wenn gestartet*):
 
-*Aufgabe*
+![PicoBricks Beep Block](../Bilder/PB_beep.png)
 
-- Wie kannst Du die LED immer leuchten lassen und nur dann dunkel werden lassen, wenn der Taster gedrückt ist? Tipp: es gibt hier mehr als eine Lösung!
+Mit der MicroBlocks Klang-Bibliothek kann man verschiedene Töne ausgeben lassen. Damit können wir dann ein Warnprojekt machen, dass die rote LED und verschiedene Töne benutzt.
 
-### Lassen wir den Summer ertönen
+Lade die Klang-Bibliothek in den Editor:
 
-Als Zusatz soll nun der Summer ertönen, wenn der Taster gedrückt ist. Von PicoBricks können wir ablesen, dass der Summer an GP20 angeschlossen ist. Kannst Du Dir ungefähr vorstellen, wie Du den Pin ansteuern kannst? Kleiner Tipp: Du musst ihn als Ausgang konfigurieren!
+1. Klicke auf das *Plus*-Zeichen nebem *Module*.
+1. Klicke nochmal auf *Module*.
+1. Klicke auf *Klang*.
+1. Klicke auf *Öffnen*.
 
-```py
-from machine import Pin, PWM # ermöglicht Zugriff auf Pin und PWM
+![Klang-Bibliothek öffnen](../Bilder/Klang_Bibliothek_oeffnen.png)
 
-# Wir definieren die led-Variable:
-led = Pin(7, Pin.OUT)
+Ziehe jetzt den *Spiele note* Block auf die graue Fläche und verbinde ihn mit *Wenn gestartet*. Lass das Program laufen. Welche Note wird abgespielt?
 
-# Wir definieren die push_button-Variable:
-push_button = Pin(10, Pin.IN, Pin.PULL_DOWN)
+Jetzt erstelle eine Tonfolge mit 500 ms Abständen und verschiedenen Tönen:
 
-# Wir definieren die buzzer-Variable, die ein PWm-Signal auf Pin 20 legt:
-buzzer = PWM(Pin(20, Pin.OUT))
+![Spiele eine Notenfolge ab](../Bilder/Spiele_Notenfolge.png)
 
-# Wir definieren die Frequenz des PWM-Signals (1000 Hz):
-buzzer.freq(1000)
+Du kannst die Töne ganz nach Deinem Geschmack abändern.
 
-while True:
-   logic_state = push_button.value()
-   if logic_state == True:
-      led.value(1)
-      buzzer.duty_u16(6000)
-   else:
-      led.value(0)
-      buzzer.duty_u16(0)
-```
+In der Klang-Bibliothek gibt es noch zwei andere Möglichkeiten, Töne zu erzeugen. Probiere sie aus und überlege, wie die Töne hierbei erzeugt werden.
 
-*Aufgaben*
+![Blöcke in der Klang-Bibliothek](../Bilder/Klang-Bibliothek-Bloecke.png)
 
-- Wie beeinflusst Du den Ton, den der Summer von sich gibt?
-- Was passiert, wenn Du den letzten Befehl (`buzzer.duty_u16(0)`) weglässt? warum passiert es?
+### Ausgaben auf dem OLED-Display
 
-*Tipp*
+In diesem Abschnitt erfährst Du, wie Du das OLED-Display verwenden kannst, um Text auszugeben. Zur Verwendung des OLED-Displays in MicroBlocks, wir müssen die OLED-Grafikbibliothek in den Editor laden.
 
-- Wenn Du mehr über die `machine.PWM`-Bibliothek erfahren möchtest, schau doch in der [MicroPython-Dokumentation](https://docs.micropython.org/en/latest/rp2/quickref.html#pwm-pulse-width-modulation) nach!
+![Module - Graphics and Displays](../Bilder/Module_Graphics_and_Displays.png)
 
-## Temperaturmessung
+Zunächst klicken wir auf die `Module` in der linken Seitenleiste. Es erscheint ein neues Fenster.
 
-Benutzen wir jetzt zwei ganz andere PicoBricks-Module. Wir wollen die aktuelle Temperatur und Feuchtigkeit auf dem OLED-Display ausgeben lassen.
+1. Nochmal auf `Module` klicken.
+1. Dann auf `Graphics and Displays` klicken.
 
-```py
-from machine import Pin, I2C, ADC         # ermöglicht Zugriff auf die PicoBricks Hardware
-from PicoBricks import SSD1306_I2C, DHT11 # ermöglicht Zugriff auf das OLED-Display und den DHT-Sensor
-import utime                              # ermöglicht Zugriff auf die Zeitbibliothek
+![OLED Graphics](../Bilder/OLED_Graphics.png)
 
-# Wir definieren die Breite und Höhe des Displays:
-WIDTH  = 128
-HEIGHT = 64
+Zu guter Letzt auf `OLED Graphics` und dann `Öffnen` klicken.
 
-# Wir definieren die Pins sda and scl:
-sda = machine.Pin(4)
-scl = machine.Pin(5)
+**Initialisierung**
 
-# Wir definieren eine Variable Namens ic2 für die I2C-Kommunikation (mit 20 MHz):
-i2c = machine.I2C(0, sda=sda, scl=scl, freq=2000000)
+> Eine Aktion, durch die ein Computer oder ein Programm betriebsbereit gemacht wird.
 
-# Wir definieren das OLED-Display (Breite, Höhe, Busanschluss):
-oled = SSD1306_I2C(WIDTH, HEIGHT, i2c)
+Um das OLED-Display benutzen zu können, muss man es mit dem folgenden Block *initialisieren*. Man muss ihn immer einmal benutzen, bevor man auf das Display zugreifen kann.
 
-# Wir definieren den Pin, an dem der DHT-Sensor sitzt (GP11):
-pico_temp = DHT11(Pin(11))
+![Initialisierungsblock](../Bilder/Initialize_Display.png)
 
-# Wir definieren eine Variable mit der aktuellen Zeit:
-current_time = utime.time()
+Lass uns nun den Text "PicoBricks" auf dem Display erscheinen:
 
-while True:
-    if utime.time() - current_time >= 3:        # mach alle drei Sekunden ein Update
-        current_time = utime.time()             # Setze die aktuelle Zeit neu
-        try:
-            pico_temp.measure()                 # mach eine Messung
-        except Exception as e:                  # Wenn die Messung nicht geklappt hat
-            print("Daten können veraltet sein") # Zeige Text an
-        oled.fill(0)                            # Lösche das OLED-Display
-        oled.show()                             # Zeige die 0 Werte
-        temperature = pico_temp.temperature     # Setze die Variable temperature
-        humidity = pico_temp.humidity           # Setze die Variable humidity
-        oled.text("Temperatur: ", 15, 10)       # Zeige "Temperatur: " auf dem OLED an Position x = 15 y = 10 an
-        oled.text(str(int(temperature)), 55, 25)
-        oled.text("Feuchtigkeit: ", 13, 40)     # Zeige "Feuchtigkeit: " auf dem OLED an Position x = 13 y = 40 an
-        oled.text(str(int(humidity)), 55, 55)
-        oled.show()                             # Zeige alles auf dem OLED
-        utime.sleep(0.5)                        # Warte eine halbe Sekunde
-```
+![Schreibe PicoBricks](../Bilder/Write_PicoBricks.png)
 
-*Aufgaben*
+Das OLED hat eine Größe von 128 x 64 Pixeln (Bildpunkten). Wenn Du `X` und `Y` änderst, kannst Du den Text an anderer Stelle erscheinen lassen.
 
-- Kannst Du die LED rot aufleuchten lassen, wenn die Temperatur über einen bestimmten Wert steigt?
-- Kannst Du den Text am linken Rand des Displays anzeigen lassen?
-- Was passiert, wenn Du `str(int(temperature))` in `str(temperature)` änderst?
+**Probier's aus**
 
-*Tipps*
+Lass danach Deinen Namen ausgeben!
 
-- Wenn Du mehr über die `machine.I2C`-Bibliothek erfahren möchtest, schau doch in der [MicroPython-Dokumentation](https://docs.micropython.org/en/latest/rp2/quickref.html#hardware-i2c-bus) nach!
-- Wenn Du mehr über die `machine.ADC`-Bibliothek erfahren möchtest, schau doch in der [MicroPython-Dokumentation](https://docs.micropython.org/en/latest/rp2/quickref.html#adc-analog-to-digital-conversion) nach!
+### Den Taster benutzen
 
-## Zitterdraht
+Bei allen Aktivitäten, die wir bisher durchgeführt haben, haben wir unsere Projekte mit Start-Button auf der MicroBlocks IDE-Plattform gestartet. Wir können das aber auch tun, indem wir den Taster benutzen.
+Um ein Projekt so zu starten, verwenden wir zunächst diese Schaltfläche (unter *Steuerung*):
 
-Bei Projekten muss es nicht immer darum gehen, Probleme zu lösen und Dinge einfacher zu machen. Es gibt auch spaßige Projekte, die einem helfen, sich weiterzuentwickeln. Aufmerksamkeit und Konzentration sind in vielen Bereichen gefragt. Es gibt ein Spiel, mit dem wir beides trainieren können. Wie wäre es daher mit einer Runde "Zitterdraht" mit PicoBricks?
+![Wenn Taster](../Bilder/Wenn_Taster.png)
 
-Du hast sicher schon einmal gehört, dass Computer mit Nullen und Einsen arbeiten. 0 steht für das Fehlen von Elektrizität und 1 für das Vorhandensein von Elektrizität. In elektronischen Systemen können Nullen und Einsen verwendet werden, um eine Situation direkt zu steuern. Ist die Tür geschlossen oder nicht? Ist das Licht an oder aus? Ist das Bewässerungssystem eingeschaltet oder nicht? Um solche Informationen zu erhalten, wird eine Statusprüfung durchgeführt. In diesem Projekt werden wir das Aufmerksamkeits- und Konzentrationsspiel "Zitterdraht" mit Hilfe eines Leiterdrahtes, des Summers und des LED-Moduls aufbauen.
+Danach müssen wir noch den *PicoBricks Button* Block (zu finden im *PicoBricks* Modul) in die grüne Fläche ziehen:
 
-Zur Vorbereitung des Projekts benötigst Du zwei Stecker-Stecker-Überbrückungskabel und einen 15 cm langen biegsamen Leiter. Wenn der Spieler bereit ist, wird er aufgefordert, den Taster zu drücken, um das Spiel zu starten. Wenn das Überbrückungskabel beim Drücken der Taste den Leiterdraht in der Hand des Spielers berührt, erkennt PicoBricks dies und gibt eine akustische und schriftliche Warnung aus. Auch die Zeit vom Spielbeginn bis zum Ende wird auf dem OLED-Bildschirm angezeigt. Wir setzen den Timer zurück, nachdem der Benutzer den Taster gedrückt hat. Dann legen wir eine Spannung von 3,3 V an den Leiterdraht an, der mit dem GPIO1-Pin von PicoBricks verbunden ist. Ein Ende des vom Spieler gehaltenen Kabels wird mit einem Masse-Pin von PicoBricks verbunden. Wenn der Spieler mit dem Überbrückungskabel in seiner Hand den leitenden Draht berührt, fällt der GPIO1-Pin in die Position Passiv/Aus/0. Dann endet das Spiel und es gibt Licht-, Schrift- und Audio-Feedback und die verstrichene Zeit wird auf dem OLED-Bildschirm in Millisekunden angezeigt. Nach 5 Sekunden wird der Spieler aufgefordert, die Taste zum Neustarten zu drücken.
+![Wenn PicoBricks Button](../Bilder/Wenn_PicoBricks_Button.png)
 
-### Die Verdrahtung
+Wenn wir jetzt den Play-Knopf im Editor oben rechts klicken, können wir alle Blöcke unter dem `Wenn`-Block laufen lassen, sobald wir den Taster gedrückt haben. Probiere es zum Beispiel mit diesen Blöcken aus:
 
-![Die Verdrahtung](../Bilder/buzz_wiring_diagram.png)
+![Wenn PicoBricks Button](../Bilder/Wenn_PicoBricks_Button_Beep_LED.png)
 
-### Wie man die Verdrahtung aufbaut
+**Probier's aus**
 
-Zusammen mit dem PicoBricks-Kit, brauchst Du:
+Erstelle folgendes Programm. Nachdem der Taster gedrückt wurde:
 
-1. Zwei Stück von den "20 cm M-M Jumper Wires" aus der Schachtel. Ein Ende des an die Masse (GND) anzuschließenden Kabels wird 4-5 cm abisoliert und zu einem Ring gebogen.
+- Leuchtet die RGB LED rot, grün und blau (in halbsekündigem Abstand),
+- ertönt der Summer,
+- und es erscheint "PicoBricks" auf dem Display.
 
-2. Außerdem noch einen blanken Leiterdraht (Dein Lehrer gibt Dir einen). 
+### Einen Code-Block löschen
 
-![Die Materialien](../Bilder/buzz_construction_stages.png)
+Wenn Du einen Code-Block aus Deinem Projekt löschen willst, klicke rechts auf den Block und wähle *Block löschen*:
 
-3. Biege den Leiterdraht auf dem Protoboard nach Deinen Vorstellungen wie gewünscht (mit vielen Kurven wird das Spiel schwieriger) und stecke ihn in die äußersten Löcher des **Protoboards**. Bevor Du beide Enden einsteckst, musst Du die Schlinge von dem bearbeiteten Kabel durchführen (Das wird ja unser Detektor).
+![Block löschen](../Bilder/Block_löschen.png)
 
-4. Verbinde das andere von dem Schlingenkabel mit einem GND-Pin des Raspberry Pi Picos:
+Du kannst auch einen oder mehrere Code-Blöcke löschen, indem Du sie wieder in den Blockbereich nach links verschiebst:
 
-![Zitterdraht und Schlingenkabel: Seitenansicht](../Bilder/buzz_construction_stages2.png)
+![Blöcke löschen](../Bilder/Blöcke_löschen.png)
 
-![Zitterdraht und Schlingenkabel: Ansicht von oben](../Bilder/buzz_construction_stages3.png)
+### Den Temperatur- und Feuchtigkeitssensor benutzen
 
-5. Stecke ein Ende des übrig gebliebenen Kabels, in das Loch direkt neben dem Ende des leitenden Drahts auf dem Protoboard.
+Jetzt benutzen wir Blöcke, um die Temperatur anzeigen zu lassen. Dazu benutzen wir Blöcke des Temperatur- und Feuchtigkeitssensors.
 
-![Jumper Wire](../Bilder/buzz_construction_stages5.png)
+Ziehe folgendes auf das Projekt:
 
-6. Verdrehe das Ende der beider Kabel unter dem Protoboard, so dass sie elektrisch verbunden sind.
+![OLED Initialisierung](../Bilder/Wenn_gestartet_OLED_Init.png)
 
-![Kabelverbindung](../Bilder/buzz_construction_stages6.png)
+Jetzt ziehst Du den Block, mit dem Du Text auf dem OLED ausgeben lassen kannst, darunter. Danach ziehst Du den Block *PicoBricks temperature (°C)* (aus dem PicoBricks-Modul) an die Stelle des Textes. Das Projekt sollte danach so aussehen:
 
-7. Biege das andere Ende des auf dem Protoboard platzierten Leiterdrahts so, dass er nicht herauskommt.
+![Die Temperatur ausgeben](../Bilder/Write_PicoBricks_Temperature.png)
 
-![Sichern des Kabels](../Bilder/buzz_construction_stages7.png)
+Jetzt gib die Feuchtigkeit mit derselben Methode aus. Das Programm sollte so aussehen:
 
-8. Verbinde das andere männliche Ende des Überbrückungskabels, das Du in Schritt 6 um das Ende des Leiterdrahts gewickelt haben, mit dem Pin **GP1** des Raspberry Pi Picos.
+![Die Temperatur ausgeben](../Bilder/Write_Humidity.png)
 
-![Verdrahtung von GP1](../Bilder/buzz_construction_stages8.png)
+**Probier's aus**
 
-### Der Programmcode
+Erstelle ein Programm, das sowohl die Temperatur, als auch die Feuchtigkeit gleichzeitig ausgibt. Tipp: benutze die Koordinaten, um die Ausgabe des zweiten Wertes zu verschieben.
 
-Der folgende Programmcode sorgt für das Spiel.
+### Lass den Propeller laufen mit dem Motor-Treiber-Modul
 
-```py
-from machine import Pin, I2C, Timer # ermöglicht Zugriff auf die PicoBricks Hardware
-from picobricks import SSD1306_I2C  # ermöglicht Zugriff auf das OLED-Display
-from utime import sleep             # ermöglicht Zugriff auf die Zeitbibliothek
+Jetzt lassen wir den DC-Motor, der PicBricks beiliegt laufen, indem wir den richtigen Code-Block benutzen. Damit können wir einen simplen Propeller bauen und mit dem Taster steuern!
 
-# Wir definieren die Breite und Höhe des Displays:
-WIDTH  = 128                                            
-HEIGHT = 64
+#### Den Propeller anschließen
 
-# Wir definieren die Pins sda and scl:
-sda = machine.Pin(4)
-scl = machine.Pin(5)
+![Wir schließen den Propeller an](../Bilder/Propelleranschluss.jpg)
 
-# Wir definieren eine Variable Namens ic2 für die I2C-Kommunikation (mit 20 MHz):
-i2c = machine.I2C(0, sda=sda, scl=scl, freq=2000000)
+1. Weil wir einen DC-Motor verwenden, müssen wir den schwarzen Jumper (auf deutsch "Brücke") auf *DC MOTOR* stecken.
+1. Dann schließen wir zwei Drahtstücke in der Schraubklemme "MOTOR 1" an und drehen sie mit einem kleinen Schraubenzieher fest.
+1. Wir verbinden die beiden Drahtstücke mit dem Motor, auf den wir den Propeller gesteckt haben.
 
-# Wir definieren das OLED-Display (Breite, Höhe, Busanschluss):
-oled = SSD1306_I2C(WIDTH, HEIGHT, i2c)
+![Schraubklemmen - Detail](../Bilder/Schraubklemmendetail.jpg)
 
-# Wir definieren GP1 als Ausgang
-wire = Pin(1,Pin.OUT)
+#### Den Propeller programmieren
 
-# Wir definieren GP7 für die LED als Ausgang
-led = Pin(7,Pin.OUT)
+Nun können wir den Motor programmieren.
 
-# Wir definieren GP20 für den Buzzer als Ausgang
-buzzer = Pin(20, Pin.OUT)
+1. Zuerst ziehen wir den Block "Wenn gestartet" und dann den Block, der es uns ermöglicht, den Motortreiber zu steuern auf unsere Projektseite:
+![Motorkontrollblock](../Bilder/Motorkontrollblock_start.png)
+1. Auf dem Motortreibermodul gibt es zwei DC-Motorbereiche, die man im Codeblock einzeln ansteuern kann. Da wir den Propeller an "MOTOR 1" angebracht haben, schreiben wir diesen Wert auch in das erste Feld (*set motor 1*).
+1. Fangen wir mir einem langsam drehenden Motor an. Dazu spezifizieren wir die Geschwindigkeit ("Speed") mit *10*.
+1. Damit wir den Propeller einfach stoppen können, benutzen wir den Taster. Dazu ziehen wir einen "Wenn *Bedingung*" Codeblock und nochmal den "PicoBricks Set motor" Codeblock auf die freie Fläche. Danach ziehen wir den Button-Codeblock auf die grüne Fläche im "Wenn *Bedingung*" Codeblock. Wir setzen den Motor wieder auf *1* und die Geschwindigkeit auf *0*:
+![Motorsteuerung mit dem Taster](../Bilder/Motorsteuerung_komplett.png)
+1. Jetzt können wir das Programm mit dem Startknopf in der Oberfläche starten. Der Propeller sollte sich langsam drehen. Wenn wir den Taster drücken, dann bleibt er stehen.
 
-# Wir definieren GP10 als Eingang für den Taster
-button = Pin(10,Pin.IN,Pin.PULL_DOWN)
+## Projekt: Farbige Noten
 
-# Wir definieren eine Variable für die abgelaufene Zeit
-endtime =0   
+Jetzt wenden wir das Gelernte in einem größeren Projekt an. Wir werden das OLED Display, die RGB LED, den Taster und den Summer benutzen.
 
+Wenn der Taster gedrückt wird, werden verschiedene Noten (Reihenfolge siehe unten) gespielt. Gleichzeitig wird die Note auf dem OLED Display ausgegeben und die RGB LED ändert dabei ihre Farbe.
 
-while True:
-    led.low()                           # Zu Beginn ist die LED aus
-    oled.fill(0)                        # Wir zeigen folgenden Text an
-    oled.show()
-    oled.text("ZITTERDRAHTSPIEL", 0, 0)
-    oled.text("Tastendruck", 15, 17)
-    oled.text("zum Start", 25, 35)
-    oled.show()
-    # Wenn der Taster '0' ist, zeigt das OLED an 'SPIEL BEGONNEN'
-    while button.value() == 0:
-        print("Drücke den Taster")
-    oled.fill(0)
-    oled.show()
-    oled.text("SPIEL", 25, 35)
-    oled.text("BEGONNEN", 25, 45)
-    oled.show()
-    wire.high()
-    timer_start=utime.ticks_ms()
-    # Wenn wire '1' ist, also der Draht berührt wurde, zeigt das OLED 'GAME OVER'
-    while wire.value() == 1:
-        print("Gestartet")
-    # Berechnung der abgelaufenen Zeit
-    endtime = utime.ticks_diff(utime.ticks_ms(), timer_start)
-    print(endtime)
-    oled.fill(0)
-    oled.show()
-    oled.text("GAME OVER!", 25, 35)
-    oled.text(endtime + "ms" , 25, 45)
-    oled.show()
-    # Die LED leuchtet und der Summer summt
-    led.high()
-    buzzer.high()
-    # Warten wir für fünf Sekunden und starten dann neu
-    sleep(5)
-    ```
+Die Notenreihenfolge soll sein:
+- A (500 ms)
+- A (500 ms)
+- A (500 ms)
+- F (375 ms)
+- C' (125 ms)
+- A (500 ms)
+- F (375 ms)
+- C' (125 ms)
+- A (1000 ms)
+
+Der Codeblock, der eine Note spielt sieht so aus:
+
+![Spielen einer einzelnen Note](../Bilder/Einzelne_Note.png)
+
+Wenn Du den Codeblock "spiele Note" nicht siehst, muss Du die *Klangbibliothek* importieren.
+
+Indem wir die oben gezeigten Codeblöcke aus der Klangbibliothek auf die Projektseite ziehen, können wir mit dem Summer die Melodie abspielen. Wir vervollständigen das Projekt, indem wir den RGB-Code in der gewünschten Farbe und den Codeblock hinzufügen, der es uns ermöglicht, zwischen diesen Tonblöcken auf das OLED zu schreiben.
+
+![Marsch](../Bilder/March.png)
+
+Der rot umrandete Block wartet auf das Drücken des Tasters und initialisiert das OLED Display.
+
+Ein grün umrandeter Codeblock gibt die Note auf dem Display aus, bringt die LED zum Leuchten und spielt dann die Note.
+
+Wenn alles funktioniert, können wir das Projekt auf unserem Computer speichern. Dazu klickst du auf das Datei-Symbol ![Datei](../Bilder/Datei_speichern.png) und wählst dann *Speichern*. Wenn Du einen Speicherort auf Deinem Computer ausgewählt hast, klicke auf *OK*.
+

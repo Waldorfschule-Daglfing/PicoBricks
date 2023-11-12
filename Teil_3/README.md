@@ -1,4 +1,4 @@
-# Variablen und Schleifen
+# Variablen, Schleifen und bedingte Anweisungen
 
 ## Was wir in diesem Teil lernen werden
 
@@ -7,7 +7,8 @@ Wir lernen:
 - Variablen zu erstellen,
 - Variablen zu definieren,
 - Schleifen zu definieren und ihre Funktion zu verstehen,
-- die Wiederholungsschleife zu verwenden.
+- die Wiederholungsschleife zu verwenden,
+- und bedingte Anweisungen auszuführen.
 
 ## Definieren wr eine Variable und beginnen wir eine Schleife
 

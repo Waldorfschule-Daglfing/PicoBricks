@@ -85,7 +85,43 @@ Zu guter Letzt ersetzen wir den "warte 500 Milisekunden"-Block in unserem Progra
 
 Neben Schleifen, die nur eine bestimmte Anzahl an Durchläufen haben, gibt es auch Schleifen, die unendlich oft wiederholt werden. Diese Schleifen kannst Du mit dem ![Code-Block "fortlaufend"](../Bilder/fortlaufend.png) Code-Block erstellen. Diesen brauchst Du im nächsten großen Projekt.
 
-## Zitterdraht
+## Was ist eine bedingte Anweisung?
+
+Wenn/dann (oder auch falls/sonst) ist eine bedingte Anweisung.  Bedingte Anweisungen führen eine gewünschte Aktion aus, wenn eine bestimmte Bedingung erfüllt ist. Wir verwenden diese Ausdrücke oft in unserem täglichen Leben. Zum Beispiel kochen wir Wasser, um Tee zuzubereiten. Wir schalten den Herd nach dem Kochen des Wassers aus - das ist eine bedingte Anweisung. Wenn die Wassertemperatur 100 °C übersteigt, dann müssen wir den Herd ausschalten. Wir verwenden auch bedingte Anweisungen, um bedingte Operationen auf Programmierplattformen durchzuführen. In diesem Abschnitt werden wir ein Projekt entwickeln, das die wenn-dann-Anweisung verwendet. In MicroBlocks wird der Block für falls-sonst verwendet. Der Zweck und die Verwendung dieses Codeblocks werden im folgenden Diagramm erläutert.
+
+![Falls-sonst-Block](../Bilder/falls-sonst-Block.png)
+
+## Projekt: Smarte Kühlung
+
+Klimaanlagen dienen im Sommer der Kühlung und im Winter der Erwärmung. Klimaanlagen passen den Heiz- und Kühlgrad an die Umgebungstemperatur an. Dazu nutzen sie Temperatursensoren zur Temperaturregelung. Darüber hinaus werden in Gewächshäusern Temperatur und Luftfeuchtigkeit gemeinsam gemessen. Um diese beiden Werte auf dem gewünschten Niveau im Gleichgewicht zu halten, wird versucht, mit dem Ventilator für einen Luftstrom zu sorgen. In Picobricks kannst Du Temperatur und Luftfeuchtigkeit separat messen und mit diesen Messungen mit der Umgebung interagieren. In diesem Projekt bereiten wir mit Picobricks ein Kühlsystem vor, das die Lüftergeschwindigkeit automatisch an die Temperatur anpasst.
+
+In unserem Projekt werden wir zunächst die vom Temperatur- und Feuchtigkeitssensor DHT11 gemessenen Temperaturwerte auf Picobricks anzeigen. Anschließend definieren wir einen Temperaturgrenzwert über dem der an Picobricks angeschlossene Gleichstrommotor zu rotieren beginnt. Wenn die Temperatur wieder fällt, stoppt der Gleichstrommotor automatisch.
+
+### Die Verdrahtung
+
+Wie zuvor verbinden wir den Gleichstrommotor mit dem Motorsteuerungsblock. Der Temepratursensor ist ja bereits mit dem PicoBricks verbunden.
+
+![Die Verdrahtung](../Bilder/Smarte_Kühlung_Verdrahtung.png)
+
+### Die Aufgabe
+
+Schreibe ein Microblock-Programm, das folgendes tut:
+
+1. Gib die aktuelle Temperatur auf dem OLED-Display aus. Scheibe "Temperatur: xx".
+1. Benutze die Temperatur, um mit Hilfe einer falls/sonst-Abfrage den Motor ein- oder wieder auszuschalten.
+
+*Tipps*
+
+- Die Anzeige und die Abfrage müssen in einer Endlosschleife untergrbracht sein.
+- Die Ausgabe des Textes benötigt zwei Ausgabeblöcke.
+
+### Lösung: Der Programmcode
+
+Der folgende Programmcode sorgt für das Spiel.
+
+![Smarte Kühlungs-Code in Microblocks](../Bilder/Smart_Kühlung.png)
+
+## Projekt: Zitterdraht
 
 Bei Projekten muss es nicht immer darum gehen, Probleme zu lösen und Dinge einfacher zu machen. Es gibt auch spaßige Projekte, die einem helfen, sich weiterzuentwickeln. Aufmerksamkeit und Konzentration sind in vielen Bereichen gefragt. Es gibt ein Spiel, mit dem wir beides trainieren können. Wie wäre es daher mit einer Runde "Zitterdraht" mit PicoBricks?
 
@@ -131,7 +167,7 @@ Zusammen mit dem PicoBricks-Kit, brauchst Du:
 
 ![Verdrahtung von GP1](../Bilder/buzz_construction_stages8.png)
 
-### Der Programmcode
+### Lösung: Der Programmcode
 
 Der folgende Programmcode sorgt für das Spiel.
 

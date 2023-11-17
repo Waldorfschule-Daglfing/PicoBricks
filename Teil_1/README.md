@@ -218,7 +218,7 @@ Um die Nachhaltigkeit der erlernten Informationen am Ende der Aktivität zu erh�
 - Was sind die Eingabeelemente auf PicoBricks?
 - Mit welchen Modulen kann man bei PicoBricks Lichtsignale geben?
 
-## Laden wir den Python-Testcode mit Thonny
+## Laden wir den Testcode mit Microblocks
 
 Laden wir nun den in Python geschriebenen Testcode in PicoBricks und führen ihn aus, um zu testen, ob die PicoBricks-Module funktionieren, und um zu beobachten, wie sie funktionieren.
 

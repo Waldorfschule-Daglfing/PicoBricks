@@ -10,7 +10,7 @@ Wir lernen:
 - die Wiederholungsschleife zu verwenden,
 - und bedingte Anweisungen auszuführen.
 
-## Definieren wr eine Variable und beginnen wir eine Schleife
+## Definieren wir eine Variable und beginnen wir eine Schleife
 
 **Was ist eine Variable?**
 
@@ -31,11 +31,11 @@ Erstelle eine Variable mit dem Namen "Daglfing".
 
 ### Setzen wir einen Startwert für die Variable
 
-Setzen wir den Startwert für "Daglfing" auf *0*. Um das zu tun, benutzen wir den Block ![Variablenstratwert](../Bilder/Variablenstartwert.png). Ziehen den Block auf die Oberfläche und benutze den Dropdown, um die Variable "Daglfing" auszuwählen:
+Setzen wir den Startwert für "Daglfing" auf *0*. Um das zu tun, benutzen wir den Block ![Variablenstartwert](../Bilder/Variablenstartwert.png). Ziehe den Block auf die Oberfläche und benutze den Dropdown, um die Variable "Daglfing" auszuwählen:
 
 ![Variable "Daglfing"](../Bilder/Variable_Daglfing.png)
 
-Jetzt ziehe einen "Wenn gestartet" Block auf die oberfläche und verbinde beide Blöcke. Damit setzen wir den Startwert von "Daglfing" auf *0*, sobald das Programm startet.
+Jetzt ziehe einen "Wenn gestartet" Block auf die Oberfläche und verbinde beide Blöcke. Damit setzen wir den Startwert von "Daglfing" auf *0*, sobald das Programm startet.
 
 ![Variable "Daglfing" mit Startwert "0"](../Bilder/Daglfing_Startwert_Null.png)
 
@@ -45,7 +45,7 @@ Wir wollen jetzt jedes Mal, wenn wir den Taster drücken den Wert der Variablen 
 
 Um die Variable "Daglfing" bei jeder Wiederholung der Schleife um eins zu erhöhen, ziehen wir den Block ![Variablenänderung](../Bilder/Ändere_Daglfing.png) auf die Oberfläche.
 
-Um den Wert der Variable "Daglfing" auf dem OLED-Display anzuzeigen, initialisieren wir zunächst das OLED-Display und geben dann jedes Mal den Wert aus. Dazu benutzen wir den Variablenblock für "Daglfing" und den Block, um etwas auf dem Display auszugeben ("write"). Nach diesem Schritt ziehen wir noch den "warte xxx Milisekunden" Block in unser Projekt, um die Reaktionszeit zu verkürzen. Das gesamte Programm sollte in etwa so aussehen:
+Um den Wert der Variable "Daglfing" auf dem OLED-Display anzuzeigen, initialisieren wir zunächst das OLED-Display und geben dann jedes Mal den Wert aus. Dazu benutzen wir den Variablenblock für "Daglfing" und den Block, um etwas auf dem Display auszugeben ("write"). Nach diesem Schritt ziehen wir noch den "warte xxx Millisekunden" Block in unser Projekt, um die Reaktionszeit zu verkürzen. Das gesamte Programm sollte in etwa so aussehen:
 
 ![Ausgabe der Variablen "Daglfing"](../Bilder/Inkrement_Daglfing.png)
 
@@ -78,7 +78,7 @@ Nun wollen wir die Schleife ja nicht 10-mal durchlaufen, sondern "Daglfing"-mal.
 
 ![Rot blinkende LED in einer Daglfing-Schleife](../Bilder/Rotblinkende_LED_in_Daglfing_Schleife.png)
 
-Zu guter Letzt ersetzen wir den "warte 500 Milisekunden"-Block in unserem Programm mit dem Obigen:
+Zu guter Letzt ersetzen wir den "warte 500 Millisekunden"-Block in unserem Programm mit dem Obigen:
 
 ![LED in Schleife](../Bilder/LED_Schleifen_Programm.png)
 
@@ -94,33 +94,33 @@ Wenn/dann (oder auch falls/sonst) ist eine bedingte Anweisung.  Bedingte Anweisu
 
 ## Projekt: Smarte Kühlung
 
-Klimaanlagen dienen im Sommer der Kühlung und im Winter der Erwärmung. Klimaanlagen passen den Heiz- und Kühlgrad an die Umgebungstemperatur an. Dazu nutzen sie Temperatursensoren zur Temperaturregelung. Darüber hinaus werden in Gewächshäusern Temperatur und Luftfeuchtigkeit gemeinsam gemessen. Um diese beiden Werte auf dem gewünschten Niveau im Gleichgewicht zu halten, wird versucht, mit dem Ventilator für einen Luftstrom zu sorgen. In Picobricks kannst Du Temperatur und Luftfeuchtigkeit separat messen und mit diesen Messungen mit der Umgebung interagieren. In diesem Projekt bereiten wir mit Picobricks ein Kühlsystem vor, das die Lüftergeschwindigkeit automatisch an die Temperatur anpasst.
+Klimaanlagen dienen im Sommer der Kühlung und im Winter der Erwärmung. Klimaanlagen passen den Heiz- und Kühlgrad an die Umgebungstemperatur an. Dazu nutzen sie Temperatursensoren zur Temperaturregelung. Darüber hinaus werden in Gewächshäusern Temperatur und Luftfeuchtigkeit gemeinsam gemessen. Um diese beiden Werte auf dem gewünschten Niveau im Gleichgewicht zu halten, wird versucht, mit dem Ventilator für einen Luftstrom zu sorgen. In PicoBricks kannst Du Temperatur und Luftfeuchtigkeit separat messen und mit diesen Messungen mit der Umgebung interagieren. In diesem Projekt bereiten wir mit PicoBricks ein Kühlsystem vor, das die Lüftergeschwindigkeit automatisch an die Temperatur anpasst.
 
-In unserem Projekt werden wir zunächst die vom Temperatur- und Feuchtigkeitssensor DHT11 gemessenen Temperaturwerte auf Picobricks anzeigen. Anschließend definieren wir einen Temperaturgrenzwert über dem der an Picobricks angeschlossene Gleichstrommotor zu rotieren beginnt. Wenn die Temperatur wieder fällt, stoppt der Gleichstrommotor automatisch.
+In unserem Projekt werden wir zunächst die vom Temperatur- und Feuchtigkeitssensor DHT11 gemessenen Temperaturwerte auf PicoBricks anzeigen. Anschließend definieren wir einen Temperaturgrenzwert über dem der an PicoBricks angeschlossene Gleichstrommotor zu rotieren beginnt. Wenn die Temperatur wieder fällt, stoppt der Gleichstrommotor automatisch.
 
 ### Die Verdrahtung
 
-Wie zuvor verbinden wir den Gleichstrommotor mit dem Motorsteuerungsblock. Der Temepratursensor ist ja bereits mit dem PicoBricks verbunden.
+Wie zuvor verbinden wir den Gleichstrommotor mit dem Motorsteuerungsblock. Der Temperatursensor ist ja bereits mit dem PicoBricks verbunden.
 
 ![Die Verdrahtung](../Bilder/Smarte_Kühlung_Verdrahtung.png)
 
 ### Die Aufgabe
 
-Schreibe ein Microblock-Programm, das folgendes tut:
+Schreibe ein MicroBlocks-Programm, das folgendes tut:
 
-1. Gib die aktuelle Temperatur auf dem OLED-Display aus. Scheibe "Temperatur: xx".
+1. Gib die aktuelle Temperatur auf dem OLED-Display aus. Schreibe "Temperatur: xx".
 1. Benutze die Temperatur, um mit Hilfe einer falls/sonst-Abfrage den Motor ein- oder wieder auszuschalten.
 
 *Tipps*
 
-- Die Anzeige und die Abfrage müssen in einer Endlosschleife untergrbracht sein.
+- Die Anzeige und die Abfrage müssen in einer Endlosschleife untergebracht sein.
 - Die Ausgabe des Textes benötigt zwei Ausgabeblöcke.
 
 ### Lösung: Der Programmcode
 
-Der folgende Programmcode sorgt für das Spiel.
+Der folgende Programmcode stellt eine Lösung für die Aufgabe dar:
 
-![Smarte Kühlungs-Code in Microblocks](../Bilder/Smart_Kühlung.png)
+!["Smarte Kühlung" Code in MicroBlocks](../Bilder/Smart_Kühlung.png)
 
 ## Projekt: Zitterdraht
 
@@ -172,4 +172,4 @@ Zusammen mit dem PicoBricks-Kit, brauchst Du:
 
 Der folgende Programmcode sorgt für das Spiel.
 
-![Zitterdraht-Code in Microblocks](../Bilder/buzz-wire-gane-microblocks.png)
+![Zitterdraht-Code in MicroBlocks](../Bilder/buzz-wire-gane-microblocks.png)

@@ -68,7 +68,7 @@ Die graue Fläche sollte wieder leer sein.
 
 ### Benutzen wir die RGB LED
 
-Ziehe den *Wenn gestartet* Block (aus *Steuerung*) und den *PicoBricks set RGB LED color* Block (aus der *PicoBricks*-Bibliothek) auf die graue Fläche. Lass das Pogramm laufen (benutze den *Play*-Knopf):
+Ziehe den *Wenn gestartet* Block (aus *Steuerung*) und den *PicoBricks set RGB LED color* Block (aus der *PicoBricks*-Bibliothek) auf die graue Fläche. Lass das Programm laufen (benutze den *Play*-Knopf):
 
 ![RGB LED ansteuern](../Bilder/Setze_RGBLED.png)
 
@@ -108,7 +108,7 @@ Mit der MicroBlocks Klang-Bibliothek kann man verschiedene Töne ausgeben lassen
 
 Lade die Klang-Bibliothek in den Editor:
 
-1. Klicke auf das *Plus*-Zeichen nebem *Module*.
+1. Klicke auf das *Plus*-Zeichen neben *Module*.
 1. Klicke nochmal auf *Module*.
 1. Klicke auf *Klang*.
 1. Klicke auf *Öffnen*.
@@ -271,4 +271,3 @@ Der rot umrandete Block wartet auf das Drücken des Tasters und initialisiert da
 Ein grün umrandeter Codeblock gibt die Note auf dem Display aus, bringt die LED zum Leuchten und spielt dann die Note.
 
 Wenn alles funktioniert, können wir das Projekt auf unserem Computer speichern. Dazu klickst du auf das Datei-Symbol ![Datei](../Bilder/Datei_speichern.png) und wählst dann *Speichern*. Wenn Du einen Speicherort auf Deinem Computer ausgewählt hast, klicke auf *OK*.
-

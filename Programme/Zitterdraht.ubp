@@ -4,26 +4,25 @@ version 1 0
 description ''
 variables time 
 
-script 105 52 {
+script 113 40 {
 whenStarted
 OLEDInit_I2C 'OLED_0.96in' '3C' 0 false
+OLEDclear
 forever {
   pb_set_red_LED false
-  OLEDwrite '<BUZZ WIRE GAME>' 0 0 false
-  OLEDwrite 'Press the Button' 0 17 false
-  OLEDwrite 'TO START!' 25 35 false
+  OLEDwrite 'Zitterdrahtspiel' 0 0 false
+  OLEDwrite 'Druecke den Taster,' 0 17 false
+  OLEDwrite 'um zu starten!' 25 35 false
   waitUntil (pb_button)
   OLEDclear
-  OLEDwrite 'GAME' 25 35 false
-  OLEDwrite 'STARTED!' 25 45 false
+  OLEDwrite 'Spiel' 25 35 false
+  OLEDwrite 'gestartet!' 25 45 false
   digitalWriteOp 1 true
   resetTimer
   waitUntil (not (digitalReadOp 1))
   OLEDclear
-  time = (timer)
-  sayIt time
   OLEDwrite 'GAME OVER!' 25 35 false
-  OLEDwrite ('[data:join]' time 'ms') 25 45 false
+  OLEDwrite ('[data:join]' (timer) 'ms') 25 45 false
   pb_set_red_LED true
   pb_beep 500
   waitMillis 5000
@@ -31,16 +30,14 @@ forever {
 }
 }
 
-script 578 252 (booleanConstant true)
-
 
 module 'OLED Graphics' Output
 author 'Turgut Guneysu'
-version 1 12 
-choices DispTypeMenu 'OLED_0.96in' 'OLED_2.42in' 
+version 1 14 
+choices ModeMenu Horizontal Vertical 
 choices OnOffMenu On Off 
 choices VideoMenu Inverse Normal 
-choices ModeMenu Horizontal Vertical 
+choices DispTypeMenu 'OLED_0.96in' 'OLED_2.42in' 
 description 'Supports 0.96in and 2.42in OLED Displays with SD1306 and SD1309 chipsets. Comm mode is I2C or SPI.
 Changes:
 - always display buffer
@@ -57,6 +54,7 @@ Changes:
 - filled rectangle
 - image draw bug fix
 - stack overflow fix
+- improve conversion ops, i2c io, rect fill, img processing, and buffer displays
 '
 variables OLEDReady OLEDi2cAddr _GDBuffer _begCol _begRow _cDecTBL _comma _cTABLE _comMode _dcPin _delayGDUpd _displayType _endCol _endRow _eol _resetPin _textX _textY _dataPrefix _byteCount _imgData _imgWidth _imgHeight 
 
@@ -116,6 +114,9 @@ flip setting controls display hardware write direction:
   _comma = ('[data:unicodeString]' 44)
   _comMode = 'i2c'
   OLEDi2cAddr = (hexToInt ('[data:join]' ('[data:unicodeString]' 32) i2cAddr))
+  if (_displayType != 0) {
+    return
+  }
   if (dispType == 'OLED_0.96in') {
     _displayType = 6
     _resetPin = resetPin
@@ -129,6 +130,7 @@ flip setting controls display hardware write direction:
   }
   '_initLibrary'
   OLEDclear
+  OLEDcontrast 4
 }
 
 to OLEDInit_SPI dispType dcPin resetPin flip {
@@ -149,6 +151,9 @@ flip setting controls display hardware write direction:
   _comma = ('[data:unicodeString]' 44)
   _comMode = 'spi'
   _dcPin = dcPin
+  if (_displayType != 0) {
+    return
+  }
   if (dispType == 'OLED_0.96in') {
     _displayType = 6
     _resetPin = resetPin
@@ -163,6 +168,7 @@ flip setting controls display hardware write direction:
   }
   '_initLibrary'
   OLEDclear
+  OLEDcontrast 4
 }
 
 to OLEDclear {
@@ -366,9 +372,9 @@ Does not check for reversed rectangle coordinates for round corners.'
 }
 
 to OLEDfillRect x y w h erase {
-  for row h {
-    for col w {
-      OLEDpixel (x + (col - 1)) (y + (row - 1)) erase
+  for row ('[data:range]' 0 (h - 1)) {
+    for col ('[data:range]' 0 (w - 1)) {
+      OLEDpixel (x + col) (y + row) erase
     }
   }
   if (not _delayGDUpd) {
@@ -468,10 +474,11 @@ spi:
   '_initCheck'
   if (_comMode == 'i2c') {
     local 'idx' 0
-    repeat 17 {
-      '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:copyFromTo]' _GDBuffer idx (idx + 60)))
-      idx += 61
+    repeat 4 {
+      '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:copyFromTo]' _GDBuffer idx (idx + 254)))
+      idx += 255
     }
+    '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:copyFromTo]' _GDBuffer idx (idx + 8)))
   } else {
     '_SPIWriteData'
     '[sensors:spiExchange]' ('[data:copyFromTo]' _GDBuffer 1)
@@ -657,12 +664,11 @@ to '_clearDisplay' {
   comment 'Clear Screen without initializing _GDBuffer'
   '_initCheck'
   '_OLEDcursorReset'
-  local 'clearBuff' ('[data:newByteArray]' 60 0)
   if ('i2c' == _comMode) {
-    repeat 17 {
-      '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix clearBuff)
+    repeat 4 {
+      '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:newByteArray]' 254 0))
     }
-    '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix clearBuff)
+    '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:newByteArray]' 8 0))
   } else {
     '_SPIWriteData'
     '[sensors:spiExchange]' ('[data:newByteArray]' 1024)
@@ -717,18 +723,17 @@ to '_dec2hex' num {
   local '_hexTbl' '0123456789ABCDEF'
   local 'hexNum' ''
   repeatUntil (num < 0) {
+    local 'temp' ('[data:join]' (at ((num % 16) + 1) _hexTbl) hexNum)
     if ((num / 16) != 0) {
-      hexNum = ('[data:join]' (at ((num % 16) + 1) _hexTbl) hexNum)
+      hexNum = temp
       num = (num / 16)
     } else {
-      hexNum = ('[data:join]' (at ((num % 16) + 1) _hexTbl) hexNum)
+      hexNum = temp
       num = -1
     }
   }
   comment 'If not half-byte length, pad it.'
-  repeatUntil (((size hexNum) % 4) == 0) {
-    hexNum = ('[data:join]' '0' hexNum)
-  }
+  hexNum = ('[data:join]' ('[data:copyFromTo]' '000' 1 (4 - (size hexNum))) hexNum)
   return hexNum
 }
 
@@ -838,11 +843,12 @@ _imgWidth and _imgHeight (mod8) are dimensions.'
     }
     _imgData = ('[data:newByteArray]' ((_imgWidth * _imgHeight) / 8))
   }
-  for byte ((size image) / 2) {
-    atPut (_byteCount + byte) _imgData (hexToInt ('[data:copyFromTo]' image _ptr (_ptr + 1)))
-    _ptr += 2
+  for byte ('[data:range]' 1 (size image) 2) {
+    atPut (_byteCount + _ptr) _imgData (hexToInt ('[data:copyFromTo]' image byte (byte + 1)))
+    _ptr += 1
   }
-  _byteCount += byte
+  _byteCount += (_ptr - 1)
+  sayIt (size image) byte _ptr _byteCount
 }
 
 to '_sendCmd' cmdString {
@@ -877,47 +883,75 @@ to 'defer display updates' {
 
 
 module PicoBricks
-author MicroBlocks
-version 2 3 
-depends 'Temperature Humidity (DHT11, DHT22)' 
+author 'Turgut Guneysu'
+version 2 8 
+depends 'Temperature Humidity (DHT11, DHT22)' 'Temperature Humidity (SHTC3)' 'IR Remote' 
+choices servoNumMenu '1' '2' '3' '4' ALL 
+choices dcNumMenu 'M1:1' 'M2:2' ALL 
 description 'Robotistan PicoBricks Library
 
 This library controls these Pico Bricks components:
 - Red LED
 - RGB LED
-- DC Motors
+- 2 x DC Motors 
+- 4 x Servos (using the NEW motor controller card) 
 - Piezo speaker
 - Relay Switch (5V-250V, 5A)
 - Button
 - Potentiometer (variable resistor)
 - Light sensor (light dependent resistor)
-- Temperature and humidity sensor (DHT11)
-- switched to renamed DHT library
+- Temperature and Humidity sensor (DHT11 & SHTC3)
+- IR Remote
 
 Use separate libraries to control:
-- Servo motors
-- Graphic display (OLED)
+- Servo motors (using old motor controller)
+- Graphic display (OLED) or TFT
 - WIFI/Bluetooth expansion board
 
 See https://www.robotistan.com, 
 https://wiki.microblocks.fun/boards/pico
-'
-variables _pb_initialized _pb_pin_RedLED _pb_pin_Button _pb_pin_DHT _pb_pin_Relay _pb_pin_Pot _pb_pin_LDR _pb_pin_Buzzer _pb_pin_Motor1 _pb_pin_Motor2 _pb_pin_RGB_LED _pb_pin_TX _pb_pin_RX _pb_i2c_Addr 
 
-  spec ' ' 'pb_beep' 'PicoBricks beep _ ms' 'auto' 500
-  spec 'r' 'pb_button' 'PicoBricks button'
-  spec 'r' 'pb_humidity' 'PicoBricks humidity'
-  spec 'r' 'pb_light_sensor' 'PicoBricks light sensor (0-100) %'
-  spec 'r' 'pb_potentiometer' 'PicoBricks potentiometer'
-  spec 'r' 'pb_random_color' 'PicoBricks random color'
-  spec 'r' 'pb_rgb_color' 'PicoBricks color r _ g _ b _ (0-255)' 'auto auto auto' 0 0 0
-  spec ' ' 'pb_set_motor_speed' 'PicoBricks set motor _ speed _ (0-100)' 'auto num' 1 100
-  spec ' ' 'pb_set_red_LED' 'PicoBricks set red LED _' 'bool' true
-  spec ' ' 'pb_set_relay' 'PicoBricks set relay _' 'bool' true
+CHANGES:
+- switched to renamed DHT library: Temperature humidity (DHT11, DHT22)
+- motor card changed to I2C model: 2xDC bidirectional and 4xServo 
+- Auto detect old vs new motor cards
+- Auto detect old vs new Temp/Humid sensors
+- servo set to -90 to 90
+- Temp&Humidity sensor changed to SHTC3 for new boards
+- PicoBricks humidity & temperature return results based on the sensor used
+- uses: i2c device exists
+- Added IR Remote for new boards
+'
+variables _pb_initialized _pb_pin_RedLED _pb_pin_Button _pb_pin_DHT _pb_pin_IRrecv _pb_pin_Relay _pb_pin_Pot _pb_pin_LDR _pb_pin_Buzzer _pb_pin_Motor1 _pb_pin_Motor2 _pb_pin_RGB_LED _pb_pin_TX _pb_pin_RX _pb_motor_i2c 
+
   spec ' ' 'pb_set_rgb_color' 'PicoBricks set RGB LED color _' 'color'
-  spec 'r' 'pb_temperature' 'PicoBricks temperature (°C)'
+  spec 'r' 'pb_rgb_color' 'PicoBricks color r _ g _ b _ (0-255)' 'auto auto auto' 0 0 0
+  spec 'r' 'pb_random_color' 'PicoBricks random color'
   spec ' ' 'pb_turn_off_RGB' 'PicoBricks turn off RGB LED'
+  space
+  spec 'r' 'pb_button' 'PicoBricks button'
+  spec ' ' 'pb_set_red_LED' 'PicoBricks set red LED _' 'bool' true
+  space
+  spec 'r' 'pb_humidity' 'PicoBricks humidity'
+  spec 'r' 'pb_temperature' 'PicoBricks temperature (°C)'
+  space
+  spec ' ' 'pb_set_relay' 'PicoBricks set relay _' 'bool' true
+  space
+  spec 'r' 'pb_ir_code_received' 'PicoBricks IR Code Received?'
+  spec 'r' 'pb_ir_code' 'PicoBricks IR Code'
+  spec 'r' 'pb_ir_recv_code' 'PicoBricks Receive IR Code'
+  space
+  spec ' ' 'pb_beep' 'PicoBricks beep _ ms' 'auto' 100
+  space
+  spec 'r' 'pb_light_sensor' 'PicoBricks light sensor (0-100) %'
+  space
+  spec 'r' 'pb_potentiometer' 'PicoBricks potentiometer'
+  space
+  spec ' ' 'pb_set_motor_speed' 'PicoBricks set motor _ speed _ (-100 to 100)' 'menu.dcNumMenu num' 1 50
+  spec ' ' 'pb_set_servo_angle' 'PicoBricks set servo _ to _ degrees(-90 to 90)' 'menu.servoNumMenu num' 1 90
+  space
   spec ' ' '_pb_init_pins' '_pb_init_pins'
+  spec 'r' '_pb_new_controller?' '_pb_new_controller?'
 
 to '_pb_init_pins' {
   if _pb_initialized {return}
@@ -929,23 +963,29 @@ to '_pb_init_pins' {
   _pb_pin_Buzzer = 20
   _pb_pin_Motor1 = 21
   _pb_pin_Motor2 = 22
+  _pb_pin_IRrecv = 0
+  attachIR _pb_pin_IRrecv
   _pb_pin_Pot = 26
   _pb_pin_LDR = 27
   _pb_pin_TX = 0
   _pb_pin_RX = 1
-  _pb_i2c_Addr = '3C'
+  _pb_motor_i2c = (hexToInt '22')
   _pb_initialized = (booleanConstant true)
 }
 
+to '_pb_new_controller?' {
+  comment 'Test I2C write to detect presence of NEW motor control TB6612.
+subsequent READ will return:
+  -4: no card found,   38: card present
+Result determines which type of control command to use.'
+  return (ifExpression ('[sensors:i2cExists]' (hexToInt '22')) (booleanConstant true) (booleanConstant false))
+}
+
 to pb_beep duration {
-  '_pb_init_pins'
-  local 'end time' ((millisOp) + duration)
-  repeatUntil ((millisOp) >= (v 'end time')) {
-    digitalWriteOp _pb_pin_Buzzer true
-    waitMicros 1900
-    digitalWriteOp _pb_pin_Buzzer false
-    waitMicros 1900
-  }
+  local 'buzzer pin' 20
+  '[io:playTone]' (v 'buzzer pin') 300
+  waitMillis duration
+  '[io:playTone]' (v 'buzzer pin') 0
 }
 
 to pb_button {
@@ -955,14 +995,33 @@ to pb_button {
 
 to pb_humidity {
   '_pb_init_pins'
-  return (humidity_DHT11 _pb_pin_DHT)
+  if (and ((humidity_DHT11 11) == 0) ((temperature_DHT11 11) == 0)) {
+    return (shtc3_humidity)
+  } else {
+    return (humidity_DHT11 _pb_pin_DHT)
+  }
+}
+
+to pb_ir_code {
+  '_pb_init_pins'
+  return (ir_last_code)
+}
+
+to pb_ir_code_received {
+  '_pb_init_pins'
+  return (ir_code_received)
+}
+
+to pb_ir_recv_code {
+  '_pb_init_pins'
+  return (receiveIR)
 }
 
 to pb_light_sensor {
   comment 'Returns Light Values s a percentage:
 0: dark,  100: light'
   '_pb_init_pins'
-  return ('[misc:rescale]' (1023 - (analogReadOp _pb_pin_LDR)) 0 1023 0 100)
+  return ('[misc:rescale]' (analogReadOp _pb_pin_LDR) 0 1023 100 0)
 }
 
 to pb_potentiometer {
@@ -990,12 +1049,39 @@ to pb_rgb_color r g b {
 }
 
 to pb_set_motor_speed which speed {
+  comment 'New Motor Logic:
+Detects old/new motor controller card and adjusts accordingly.
+
+Fwd:0 Bwd:1
+WORKING Motor Control
+Does not drive single motor @ 60 and below
+and dual motors @128 and below'
   '_pb_init_pins'
-  speed = (maximum 0 (minimum speed 100))
-  if (which == 1) {
-    analogWriteOp _pb_pin_Motor1 ((1023 * speed) / 100)
-  } (which == 2) {
-    analogWriteOp _pb_pin_Motor2 ((1023 * speed) / 100)
+  if ('_pb_new_controller?') {
+    speed = (ifExpression (speed < -100) -100 (ifExpression (speed > 100) 100 speed))
+    local 'dir' (ifExpression (speed >= 0) 0 1)
+    speed = ('[misc:rescale]' (absoluteValue speed) 0 100 0 255)
+    if ('ALL' == which) {
+      local 'from' 1
+      local 'to' 2
+    } else {
+      local 'from' which
+      local 'to' which
+    }
+    for i ('[data:range]' from to) {
+      '[sensors:i2cWrite]' _pb_motor_i2c ('[data:asByteArray]' ('[data:makeList]' (hexToInt '26') i speed dir ((i ^ speed) ^ dir)))
+    }
+  } else {
+    comment 'OLD motor controller'
+    speed = (maximum 0 (minimum speed 100))
+    if (which == 1) {
+      analogWriteOp _pb_pin_Motor1 ((1023 * speed) / 100)
+    } (which == 2) {
+      analogWriteOp _pb_pin_Motor2 ((1023 * speed) / 100)
+    } (which == 'ALL') {
+      analogWriteOp _pb_pin_Motor1 ((1023 * speed) / 100)
+      analogWriteOp _pb_pin_Motor2 ((1023 * speed) / 100)
+    }
   }
 }
 
@@ -1013,17 +1099,48 @@ to pb_set_rgb_color color {
   '_pb_init_pins'
   '[display:neoPixelSetPin]' _pb_pin_RGB_LED false
   '[display:neoPixelSend]' color
+  waitMillis 1
+}
+
+to pb_set_servo_angle which angle {
+  comment 'S1:3 S2:4 S3:5 S4:6 ALL'
+  '_pb_init_pins'
+  if ('_pb_new_controller?') {
+    angle = (ifExpression (angle < -90) -90 (ifExpression (angle > 90) 90 angle))
+    angle = (90 - angle)
+    if ('ALL' == which) {
+      local 'from' 3
+      local 'to' 6
+    } else {
+      local 's#' ('[data:makeList]' 3 4 5 6)
+      which = (at which s#)
+      local 'from' which
+      local 'to' which
+    }
+    for i ('[data:range]' from to) {
+      '[sensors:i2cWrite]' _pb_motor_i2c ('[data:asByteArray]' ('[data:makeList]' (hexToInt '26') i 0 angle (i ^ angle)))
+      waitMillis 75
+    }
+  } else {
+    sayIt 'For old motor controller modules 
+please use SERVO Library.'
+  }
 }
 
 to pb_temperature {
   '_pb_init_pins'
-  return (temperature_DHT11 _pb_pin_DHT)
+  if (and ((humidity_DHT11 11) == 0) ((temperature_DHT11 11) == 0)) {
+    return (shtc3_temperature)
+  } else {
+    return (temperature_DHT11 _pb_pin_DHT)
+  }
 }
 
 to pb_turn_off_RGB {
   '_pb_init_pins'
   '[display:neoPixelSetPin]' _pb_pin_RGB_LED false
   '[display:neoPixelSend]' 0
+  waitMillis 1
 }
 
 

@@ -2,37 +2,40 @@ module main
 author unknown
 version 1 0 
 description ''
+variables rithm 
 
-script 157 66 {
+script 66 40 {
 whenStarted
 OLEDInit_I2C 'OLED_0.96in' '3C' 0 false
-LCD1602_clear
+OLEDclear
 forever {
-  OLEDwrite 'Temperatur:' 0 0 false
-  OLEDwrite (pb_temperature) 90 0 false
-  waitMillis 1000
-}
-}
-
-script 160 292 {
-whenStarted
-forever {
-  if ((pb_temperature) >= 22) {
-    pb_set_motor_speed 1 60
-  } else {
-    pb_set_motor_speed 1 0
+  rithm = ((pb_potentiometer) / 128)
+  OLEDwrite ('[data:join]' 'Geschwindigkeit' rithm) 0 0 false
+  waitUntil (pb_button)
+  OLEDwrite 'Musik laeuft!' 0 40 false
+  repeat 10 {
+    'play tone' 'a' 0 (500 / (rithm + 1))
+    'play tone' 'a' 0 (500 / (rithm + 1))
+    'play tone' 'a' 0 (500 / (rithm + 1))
+    'play tone' 'f' 0 (375 / (rithm + 1))
+    'play tone' 'c' 1 (125 / (rithm + 1))
+    'play tone' 'a' 0 (500 / (rithm + 1))
+    'play tone' 'f' 0 (375 / (rithm + 1))
+    'play tone' 'c' 1 (125 / (rithm + 1))
+    'play tone' 'a' 0 (500 / (rithm + 1))
   }
+  OLEDclear
 }
 }
 
 
 module 'OLED Graphics' Output
 author 'Turgut Guneysu'
-version 1 13 
-choices ModeMenu Horizontal Vertical 
+version 1 14 
+choices DispTypeMenu 'OLED_0.96in' 'OLED_2.42in' 
 choices OnOffMenu On Off 
 choices VideoMenu Inverse Normal 
-choices DispTypeMenu 'OLED_0.96in' 'OLED_2.42in' 
+choices ModeMenu Horizontal Vertical 
 description 'Supports 0.96in and 2.42in OLED Displays with SD1306 and SD1309 chipsets. Comm mode is I2C or SPI.
 Changes:
 - always display buffer
@@ -49,6 +52,7 @@ Changes:
 - filled rectangle
 - image draw bug fix
 - stack overflow fix
+- improve conversion ops, i2c io, rect fill, img processing, and buffer displays
 '
 variables OLEDReady OLEDi2cAddr _GDBuffer _begCol _begRow _cDecTBL _comma _cTABLE _comMode _dcPin _delayGDUpd _displayType _endCol _endRow _eol _resetPin _textX _textY _dataPrefix _byteCount _imgData _imgWidth _imgHeight 
 
@@ -366,9 +370,9 @@ Does not check for reversed rectangle coordinates for round corners.'
 }
 
 to OLEDfillRect x y w h erase {
-  for row h {
-    for col w {
-      OLEDpixel (x + (col - 1)) (y + (row - 1)) erase
+  for row ('[data:range]' 0 (h - 1)) {
+    for col ('[data:range]' 0 (w - 1)) {
+      OLEDpixel (x + col) (y + row) erase
     }
   }
   if (not _delayGDUpd) {
@@ -468,10 +472,11 @@ spi:
   '_initCheck'
   if (_comMode == 'i2c') {
     local 'idx' 0
-    repeat 17 {
-      '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:copyFromTo]' _GDBuffer idx (idx + 60)))
-      idx += 61
+    repeat 4 {
+      '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:copyFromTo]' _GDBuffer idx (idx + 254)))
+      idx += 255
     }
+    '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:copyFromTo]' _GDBuffer idx (idx + 8)))
   } else {
     '_SPIWriteData'
     '[sensors:spiExchange]' ('[data:copyFromTo]' _GDBuffer 1)
@@ -657,12 +662,11 @@ to '_clearDisplay' {
   comment 'Clear Screen without initializing _GDBuffer'
   '_initCheck'
   '_OLEDcursorReset'
-  local 'clearBuff' ('[data:newByteArray]' 60 0)
   if ('i2c' == _comMode) {
-    repeat 17 {
-      '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix clearBuff)
+    repeat 4 {
+      '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:newByteArray]' 254 0))
     }
-    '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix clearBuff)
+    '[sensors:i2cWrite]' OLEDi2cAddr ('[data:join]' _dataPrefix ('[data:newByteArray]' 8 0))
   } else {
     '_SPIWriteData'
     '[sensors:spiExchange]' ('[data:newByteArray]' 1024)
@@ -717,18 +721,17 @@ to '_dec2hex' num {
   local '_hexTbl' '0123456789ABCDEF'
   local 'hexNum' ''
   repeatUntil (num < 0) {
+    local 'temp' ('[data:join]' (at ((num % 16) + 1) _hexTbl) hexNum)
     if ((num / 16) != 0) {
-      hexNum = ('[data:join]' (at ((num % 16) + 1) _hexTbl) hexNum)
+      hexNum = temp
       num = (num / 16)
     } else {
-      hexNum = ('[data:join]' (at ((num % 16) + 1) _hexTbl) hexNum)
+      hexNum = temp
       num = -1
     }
   }
   comment 'If not half-byte length, pad it.'
-  repeatUntil (((size hexNum) % 4) == 0) {
-    hexNum = ('[data:join]' '0' hexNum)
-  }
+  hexNum = ('[data:join]' ('[data:copyFromTo]' '000' 1 (4 - (size hexNum))) hexNum)
   return hexNum
 }
 
@@ -838,11 +841,12 @@ _imgWidth and _imgHeight (mod8) are dimensions.'
     }
     _imgData = ('[data:newByteArray]' ((_imgWidth * _imgHeight) / 8))
   }
-  for byte ((size image) / 2) {
-    atPut (_byteCount + byte) _imgData (hexToInt ('[data:copyFromTo]' image _ptr (_ptr + 1)))
-    _ptr += 2
+  for byte ('[data:range]' 1 (size image) 2) {
+    atPut (_byteCount + _ptr) _imgData (hexToInt ('[data:copyFromTo]' image byte (byte + 1)))
+    _ptr += 1
   }
-  _byteCount += byte
+  _byteCount += (_ptr - 1)
+  sayIt (size image) byte _ptr _byteCount
 }
 
 to '_sendCmd' cmdString {
@@ -877,47 +881,75 @@ to 'defer display updates' {
 
 
 module PicoBricks
-author MicroBlocks
-version 2 5 
-depends 'Temperature Humidity (DHT11, DHT22)' 
+author 'Turgut Guneysu'
+version 2 8 
+depends 'Temperature Humidity (DHT11, DHT22)' 'Temperature Humidity (SHTC3)' 'IR Remote' 
+choices servoNumMenu '1' '2' '3' '4' ALL 
+choices dcNumMenu 'M1:1' 'M2:2' ALL 
 description 'Robotistan PicoBricks Library
 
 This library controls these Pico Bricks components:
 - Red LED
 - RGB LED
-- DC Motors
+- 2 x DC Motors 
+- 4 x Servos (using the NEW motor controller card) 
 - Piezo speaker
 - Relay Switch (5V-250V, 5A)
 - Button
 - Potentiometer (variable resistor)
 - Light sensor (light dependent resistor)
-- Temperature and humidity sensor (DHT11)
-- switched to renamed DHT library
+- Temperature and Humidity sensor (DHT11 & SHTC3)
+- IR Remote
 
 Use separate libraries to control:
-- Servo motors
-- Graphic display (OLED)
+- Servo motors (using old motor controller)
+- Graphic display (OLED) or TFT
 - WIFI/Bluetooth expansion board
 
 See https://www.robotistan.com, 
 https://wiki.microblocks.fun/boards/pico
-'
-variables _pb_initialized _pb_pin_RedLED _pb_pin_Button _pb_pin_DHT _pb_pin_Relay _pb_pin_Pot _pb_pin_LDR _pb_pin_Buzzer _pb_pin_Motor1 _pb_pin_Motor2 _pb_pin_RGB_LED _pb_pin_TX _pb_pin_RX _pb_i2c_Addr 
 
-  spec ' ' 'pb_beep' 'PicoBricks beep _ ms' 'auto' 500
-  spec 'r' 'pb_button' 'PicoBricks button'
-  spec 'r' 'pb_humidity' 'PicoBricks humidity'
-  spec 'r' 'pb_light_sensor' 'PicoBricks light sensor (0-100) %'
-  spec 'r' 'pb_potentiometer' 'PicoBricks potentiometer'
-  spec 'r' 'pb_random_color' 'PicoBricks random color'
-  spec 'r' 'pb_rgb_color' 'PicoBricks color r _ g _ b _ (0-255)' 'auto auto auto' 0 0 0
-  spec ' ' 'pb_set_motor_speed' 'PicoBricks set motor _ speed _ (0-100)' 'auto num' 1 100
-  spec ' ' 'pb_set_red_LED' 'PicoBricks set red LED _' 'bool' true
-  spec ' ' 'pb_set_relay' 'PicoBricks set relay _' 'bool' true
+CHANGES:
+- switched to renamed DHT library: Temperature humidity (DHT11, DHT22)
+- motor card changed to I2C model: 2xDC bidirectional and 4xServo 
+- Auto detect old vs new motor cards
+- Auto detect old vs new Temp/Humid sensors
+- servo set to -90 to 90
+- Temp&Humidity sensor changed to SHTC3 for new boards
+- PicoBricks humidity & temperature return results based on the sensor used
+- uses: i2c device exists
+- Added IR Remote for new boards
+'
+variables _pb_initialized _pb_pin_RedLED _pb_pin_Button _pb_pin_DHT _pb_pin_IRrecv _pb_pin_Relay _pb_pin_Pot _pb_pin_LDR _pb_pin_Buzzer _pb_pin_Motor1 _pb_pin_Motor2 _pb_pin_RGB_LED _pb_pin_TX _pb_pin_RX _pb_motor_i2c 
+
   spec ' ' 'pb_set_rgb_color' 'PicoBricks set RGB LED color _' 'color'
-  spec 'r' 'pb_temperature' 'PicoBricks temperature (°C)'
+  spec 'r' 'pb_rgb_color' 'PicoBricks color r _ g _ b _ (0-255)' 'auto auto auto' 0 0 0
+  spec 'r' 'pb_random_color' 'PicoBricks random color'
   spec ' ' 'pb_turn_off_RGB' 'PicoBricks turn off RGB LED'
+  space
+  spec 'r' 'pb_button' 'PicoBricks button'
+  spec ' ' 'pb_set_red_LED' 'PicoBricks set red LED _' 'bool' true
+  space
+  spec 'r' 'pb_humidity' 'PicoBricks humidity'
+  spec 'r' 'pb_temperature' 'PicoBricks temperature (°C)'
+  space
+  spec ' ' 'pb_set_relay' 'PicoBricks set relay _' 'bool' true
+  space
+  spec 'r' 'pb_ir_code_received' 'PicoBricks IR Code Received?'
+  spec 'r' 'pb_ir_code' 'PicoBricks IR Code'
+  spec 'r' 'pb_ir_recv_code' 'PicoBricks Receive IR Code'
+  space
+  spec ' ' 'pb_beep' 'PicoBricks beep _ ms' 'auto' 100
+  space
+  spec 'r' 'pb_light_sensor' 'PicoBricks light sensor (0-100) %'
+  space
+  spec 'r' 'pb_potentiometer' 'PicoBricks potentiometer'
+  space
+  spec ' ' 'pb_set_motor_speed' 'PicoBricks set motor _ speed _ (-100 to 100)' 'menu.dcNumMenu num' 1 50
+  spec ' ' 'pb_set_servo_angle' 'PicoBricks set servo _ to _ degrees(-90 to 90)' 'menu.servoNumMenu num' 1 90
+  space
   spec ' ' '_pb_init_pins' '_pb_init_pins'
+  spec 'r' '_pb_new_controller?' '_pb_new_controller?'
 
 to '_pb_init_pins' {
   if _pb_initialized {return}
@@ -929,12 +961,22 @@ to '_pb_init_pins' {
   _pb_pin_Buzzer = 20
   _pb_pin_Motor1 = 21
   _pb_pin_Motor2 = 22
+  _pb_pin_IRrecv = 0
+  attachIR _pb_pin_IRrecv
   _pb_pin_Pot = 26
   _pb_pin_LDR = 27
   _pb_pin_TX = 0
   _pb_pin_RX = 1
-  _pb_i2c_Addr = '3C'
+  _pb_motor_i2c = (hexToInt '22')
   _pb_initialized = (booleanConstant true)
+}
+
+to '_pb_new_controller?' {
+  comment 'Test I2C write to detect presence of NEW motor control TB6612.
+subsequent READ will return:
+  -4: no card found,   38: card present
+Result determines which type of control command to use.'
+  return (ifExpression ('[sensors:i2cExists]' (hexToInt '22')) (booleanConstant true) (booleanConstant false))
 }
 
 to pb_beep duration {
@@ -951,14 +993,33 @@ to pb_button {
 
 to pb_humidity {
   '_pb_init_pins'
-  return (humidity_DHT11 _pb_pin_DHT)
+  if (and ((humidity_DHT11 11) == 0) ((temperature_DHT11 11) == 0)) {
+    return (shtc3_humidity)
+  } else {
+    return (humidity_DHT11 _pb_pin_DHT)
+  }
+}
+
+to pb_ir_code {
+  '_pb_init_pins'
+  return (ir_last_code)
+}
+
+to pb_ir_code_received {
+  '_pb_init_pins'
+  return (ir_code_received)
+}
+
+to pb_ir_recv_code {
+  '_pb_init_pins'
+  return (receiveIR)
 }
 
 to pb_light_sensor {
   comment 'Returns Light Values s a percentage:
 0: dark,  100: light'
   '_pb_init_pins'
-  return ('[misc:rescale]' (1023 - (analogReadOp _pb_pin_LDR)) 0 1023 0 100)
+  return ('[misc:rescale]' (analogReadOp _pb_pin_LDR) 0 1023 100 0)
 }
 
 to pb_potentiometer {
@@ -986,12 +1047,39 @@ to pb_rgb_color r g b {
 }
 
 to pb_set_motor_speed which speed {
+  comment 'New Motor Logic:
+Detects old/new motor controller card and adjusts accordingly.
+
+Fwd:0 Bwd:1
+WORKING Motor Control
+Does not drive single motor @ 60 and below
+and dual motors @128 and below'
   '_pb_init_pins'
-  speed = (maximum 0 (minimum speed 100))
-  if (which == 1) {
-    analogWriteOp _pb_pin_Motor1 ((1023 * speed) / 100)
-  } (which == 2) {
-    analogWriteOp _pb_pin_Motor2 ((1023 * speed) / 100)
+  if ('_pb_new_controller?') {
+    speed = (ifExpression (speed < -100) -100 (ifExpression (speed > 100) 100 speed))
+    local 'dir' (ifExpression (speed >= 0) 0 1)
+    speed = ('[misc:rescale]' (absoluteValue speed) 0 100 0 255)
+    if ('ALL' == which) {
+      local 'from' 1
+      local 'to' 2
+    } else {
+      local 'from' which
+      local 'to' which
+    }
+    for i ('[data:range]' from to) {
+      '[sensors:i2cWrite]' _pb_motor_i2c ('[data:asByteArray]' ('[data:makeList]' (hexToInt '26') i speed dir ((i ^ speed) ^ dir)))
+    }
+  } else {
+    comment 'OLD motor controller'
+    speed = (maximum 0 (minimum speed 100))
+    if (which == 1) {
+      analogWriteOp _pb_pin_Motor1 ((1023 * speed) / 100)
+    } (which == 2) {
+      analogWriteOp _pb_pin_Motor2 ((1023 * speed) / 100)
+    } (which == 'ALL') {
+      analogWriteOp _pb_pin_Motor1 ((1023 * speed) / 100)
+      analogWriteOp _pb_pin_Motor2 ((1023 * speed) / 100)
+    }
   }
 }
 
@@ -1012,9 +1100,38 @@ to pb_set_rgb_color color {
   waitMillis 1
 }
 
+to pb_set_servo_angle which angle {
+  comment 'S1:3 S2:4 S3:5 S4:6 ALL'
+  '_pb_init_pins'
+  if ('_pb_new_controller?') {
+    angle = (ifExpression (angle < -90) -90 (ifExpression (angle > 90) 90 angle))
+    angle = (90 - angle)
+    if ('ALL' == which) {
+      local 'from' 3
+      local 'to' 6
+    } else {
+      local 's#' ('[data:makeList]' 3 4 5 6)
+      which = (at which s#)
+      local 'from' which
+      local 'to' which
+    }
+    for i ('[data:range]' from to) {
+      '[sensors:i2cWrite]' _pb_motor_i2c ('[data:asByteArray]' ('[data:makeList]' (hexToInt '26') i 0 angle (i ^ angle)))
+      waitMillis 75
+    }
+  } else {
+    sayIt 'For old motor controller modules 
+please use SERVO Library.'
+  }
+}
+
 to pb_temperature {
   '_pb_init_pins'
-  return (temperature_DHT11 _pb_pin_DHT)
+  if (and ((humidity_DHT11 11) == 0) ((temperature_DHT11 11) == 0)) {
+    return (shtc3_temperature)
+  } else {
+    return (temperature_DHT11 _pb_pin_DHT)
+  }
 }
 
 to pb_turn_off_RGB {
@@ -1022,6 +1139,111 @@ to pb_turn_off_RGB {
   '[display:neoPixelSetPin]' _pb_pin_RGB_LED false
   '[display:neoPixelSend]' 0
   waitMillis 1
+}
+
+
+module Servo Output
+author MicroBlocks
+version 1 3 
+tags servo motor angle rotation position 
+description 'Control both positional (angle) and rotational servo motors.
+'
+variables _servoPin _servoPulseWidth 
+
+  spec ' ' 'setServoAngle' 'set servo _ to _ degrees (-90 to 90)' 'num num' 1 90
+  spec ' ' 'setServoSpeed' 'set servo _ to speed _ (-100 to 100)' 'num num' 1 100
+  spec ' ' 'stopServo' 'stop servo _' 'num' 1
+  spec 'r' '_servoIndex' '_servoIndex _' 'num' 1
+  spec ' ' '_servoPulse' '_servoPulse pin _ usecs _' 'num num' 1 1500
+  spec ' ' '_servoUpdateLoop' '_servoUpdateLoop'
+
+to '_servoIndex' which {
+  if (_servoPin == 0) {
+    _servoPin = ('[data:makeList]')
+    _servoPulseWidth = ('[data:makeList]')
+    sendBroadcast '_servoUpdateLoop'
+  }
+  local 'i' ('[data:find]' which _servoPin)
+  if (i < 0) {
+    comment 'Add new pin'
+    '[data:addLast]' which _servoPin
+    '[data:addLast]' '1500' _servoPulseWidth
+    i = (size _servoPin)
+  }
+  return i
+}
+
+to '_servoPulse' pin usecs {
+  if (usecs == 0) {
+    comment 'Servo stopped; do nothing'
+    return 0
+  }
+  usecs = (maximum 850 (minimum usecs 2150))
+  comment 'Split wait into a long wait followed by a wait of <= 30 usecs for greater accuracy'
+  local 'endTime' ((microsOp) + usecs)
+  digitalWriteOp pin true
+  waitMicros (usecs - 30)
+  waitMicros (endTime - (microsOp))
+  digitalWriteOp pin false
+}
+
+to '_servoUpdateLoop' {
+  forever {
+    if (_servoPin != 0) {
+      comment 'If the _servoPin list is not 0, update the servos'
+      for i (size _servoPin) {
+        local 'pin' (at i _servoPin)
+        local 'usecs' (at i _servoPulseWidth)
+        if (and (pin >= 0) (usecs != 0)) {
+          '_servoPulse' pin usecs
+        }
+      }
+      waitMillis 15
+    }
+  }
+}
+
+to setServoAngle which degrees optionalReverse {
+  local 'reversed' false
+  if ((pushArgCount) > 2) {
+    reversed = optionalReverse
+  }
+  if reversed {
+    degrees = (0 - degrees)
+  }
+  local 'pulseWidth' (1500 - (10 * degrees))
+  if ('[io:hasServo]') {
+    '[io:setServo]' which pulseWidth
+  } else {
+    atPut ('_servoIndex' which) _servoPulseWidth pulseWidth
+  }
+}
+
+to setServoSpeed which speed optionalReverse {
+  local 'reversed' false
+  if ((pushArgCount) > 2) {
+    reversed = optionalReverse
+  }
+  if reversed {
+    speed = (0 - speed)
+  }
+  local 'pulseWidth' (1500 - (10 * speed))
+  if ((absoluteValue speed) < 2) {
+    pulseWidth = 0
+  }
+  if ('[io:hasServo]') {
+    '[io:setServo]' which pulseWidth
+  } else {
+    atPut ('_servoIndex' which) _servoPulseWidth pulseWidth
+  }
+}
+
+to stopServo which {
+  if ('[io:hasServo]') {
+    '[io:setServo]' which 0
+  } else {
+    atPut ('_servoIndex' which) _servoPulseWidth 0
+  }
 }
 
 
@@ -1145,5 +1367,172 @@ to temperature_DHT11 pin {
 to temperature_DHT22 pin {
   '_dhtUpdate' pin false
   return _dht_temperature
+}
+
+
+module Tone Output
+author MicroBlocks
+version 1 8 
+tags tone sound music audio note speaker 
+choices tone_NoteName c 'c#' d 'd#' e f 'f#' g 'g#' a 'a#' b 
+description 'Audio tone generation. Make music with MicroBlocks!'
+variables _tonePin _toneInitalized _toneLoopOverhead _toneNoteNames _toneArezzoNotes _toneFrequencies 
+
+  spec ' ' 'play tone' 'play note _ octave _ for _ ms' 'str.tone_NoteName num num' 'c' 0 500
+  spec ' ' 'playMIDIKey' 'play midi key _ for _ ms' 'num num' 60 500
+  spec ' ' 'play frequency' 'play frequency _ for _ ms' 'num num' 261 500
+  space
+  spec ' ' 'startTone' 'start tone _ Hz' 'num' 440
+  spec ' ' 'stopTone' 'stop tone'
+  space
+  spec ' ' 'attach buzzer to pin' 'attach buzzer to pin _' 'auto' ''
+  space
+  spec 'r' '_measureLoopOverhead' '_measureLoopOverhead'
+  spec 'r' '_baseFreqForNote' '_baseFreqForNote _' 'auto' 'c'
+  spec 'r' '_baseFreqForSemitone' '_baseFreqForSemitone _' 'num' 0
+  spec ' ' '_toneLoop' '_toneLoop _ for _ ms' 'num num' 440000 100
+  spec 'r' '_trimmedLowercase' '_trimmedLowercase _' 'str' 'A. b C...'
+
+to '_baseFreqForNote' note {
+  comment 'Return the frequency for the given note in the middle-C octave
+scaled by 1000. For example, return 440000 (440Hz) for A.
+Note names may be upper or lower case. Note names
+may be followed by # for a sharp or b for a flat.'
+  local 'normalized note' ('_trimmedLowercase' note)
+  if (_toneNoteNames == 0) {
+    _toneNoteNames = ('[data:makeList]' 'c' 'c#' 'd' 'd#' 'e' 'f' 'f#' 'g' 'g#' 'a' 'a#' 'b' 'c_' 'db' 'd_' 'eb' 'e_' 'e#' 'f_' 'gb' 'g_' 'ab' 'a_' 'bb' 'b_' 'b#')
+    _toneArezzoNotes = ('[data:makeList]' 'do' 'do#' 're' 're#' 'mi' 'fa' 'fa#' 'sol' 'sol#' 'la' 'la#' 'si' 'do_' 'dob' 're_' 'reb' 'mi_' 'mi#' 'fa_' 'solb' 'sol_' 'lab' 'la_' 'sib' 'si_' 'si#')
+  }
+  if (('[data:find]' (v 'normalized note') _toneArezzoNotes) > 0) {
+    return ('_baseFreqForSemitone' ('[data:find]' (v 'normalized note') _toneArezzoNotes))
+  } else {
+    return ('_baseFreqForSemitone' ('[data:find]' (v 'normalized note') _toneNoteNames))
+  }
+}
+
+to '_baseFreqForSemitone' semitone {
+  if (_toneFrequencies == 0) {_toneFrequencies = ('[data:makeList]' 261626 277183 293665 311127 329628 349228 369994 391995 415305 440000 466164 493883 246942 277183 277183 311127 311127 349228 329628 369994 369994 415305 415305 466164 466164 523252)}
+  if (and (1 <= semitone) (semitone <= (size _toneFrequencies))) {
+    return (at semitone _toneFrequencies)
+  } else {
+    comment 'Bad note name; return 10 Hz'
+    return 10000
+  }
+}
+
+to '_measureLoopOverhead' {
+  comment 'Measure the loop overhead on this device'
+  local 'halfCycle' 100
+  local 'startT' (microsOp)
+  repeat 100 {
+    digitalWriteOp _tonePin false
+    waitMicros halfCycle
+    digitalWriteOp _tonePin false
+    waitMicros halfCycle
+  }
+  local 'usecs' ((microsOp) - startT)
+  return ((usecs - 20000) / 200)
+}
+
+to '_toneLoop' scaledFreq ms {
+  if (_toneInitalized == 0) {'attach buzzer to pin' ''}
+  if ('[io:hasTone]') {
+    '[io:playTone]' _tonePin (scaledFreq / 1000)
+    waitMillis ms
+    '[io:playTone]' _tonePin 0
+  } else {
+    local 'halfCycle' ((500000000 / scaledFreq) - _toneLoopOverhead)
+    local 'cycles' ((ms * 500) / halfCycle)
+    repeat cycles {
+      digitalWriteOp _tonePin true
+      waitMicros halfCycle
+      digitalWriteOp _tonePin false
+      waitMicros halfCycle
+    }
+  }
+}
+
+to '_trimmedLowercase' s {
+  comment 'Return a copy of the given string without whitespace
+or periods and all lowercase.'
+  local 'result' (newList (size s))
+  '[data:delete]' 'all' result
+  for i (size s) {
+    local 'ch' ('[data:unicodeAt]' i s)
+    if (and (ch > 32) (ch != 46)) {
+      if (and (65 <= ch) (ch <= 90)) {ch = (ch + 32)}
+      '[data:addLast]' ch result
+    }
+  }
+  return ('[data:unicodeString]' result)
+}
+
+to 'attach buzzer to pin' pinNumber {
+  if (pinNumber == '') {
+    comment 'Pin number not specified; use default pin for this device'
+    if ((boardType) == 'Citilab ED1') {
+      _tonePin = 26
+    } ((boardType) == 'M5Stack-Core') {
+      _tonePin = 25
+    } ((boardType) == 'M5StickC') {
+      _tonePin = 26
+    } ((boardType) == 'Calliope') {
+      digitalWriteOp 23 true
+      digitalWriteOp 24 true
+      _tonePin = 25
+    } ((boardType) == 'D1-Mini') {
+      _tonePin = 12
+    } else {
+      _tonePin = -1
+    }
+  } else {
+    _tonePin = pinNumber
+  }
+  _toneLoopOverhead = ('_measureLoopOverhead')
+  _toneInitalized = (booleanConstant true)
+}
+
+to 'play frequency' freq ms {
+  '_toneLoop' (freq * 1000) ms
+}
+
+to 'play tone' note octave ms {
+  local 'freq' ('_baseFreqForNote' note)
+  if (freq <= 10000) {
+    waitMillis ms
+    return 0
+  }
+  if (octave < 0) {
+    repeat (absoluteValue octave) {
+      freq = (freq / 2)
+    }
+  }
+  repeat octave {
+    freq = (freq * 2)
+  }
+  '_toneLoop' freq ms
+}
+
+to playMIDIKey key ms {
+  local 'freq' ('_baseFreqForSemitone' ((key % 12) + 1))
+  local 'octave' ((key / 12) - 5)
+  if (octave < 0) {
+    repeat (absoluteValue octave) {
+      freq = (freq / 2)
+    }
+  }
+  repeat octave {
+    freq = (freq * 2)
+  }
+  '_toneLoop' freq ms
+}
+
+to startTone freq {
+  if (_toneInitalized == 0) {'attach buzzer to pin' ''}
+  if ('[io:hasTone]') {'[io:playTone]' _tonePin freq}
+}
+
+to stopTone {
+  startTone 0
 }
 
